@@ -1,0 +1,15 @@
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.key
+**/*.pem
+**/*.p12
+**/*.jks
+**/secrets
+**/credentials.json
+node_modules
+dist
+.angular
+out-tsc
+*.log
