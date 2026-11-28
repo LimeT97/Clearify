@@ -130,12 +130,12 @@ unchanged.
 | Maven | `3.9.16`, pinned with a SHA-256 checksum in `.mvn/wrapper/maven-wrapper.properties`. |
 | Maven Wrapper | Official Apache `3.3.4` scripts and wrapper JAR, distribution type `bin`. |
 | Spring Boot | `4.2.0` parent in `pom.xml`; it also manages backend dependency and Maven plugin versions. |
-| Node.js | `24.22.3`, pinned in `frontend/Dockerfile`, `.nvmrc`, and `package.json`. |
-| npm | `11.19.0`, pinned in `frontend/Dockerfile` and `package.json`. |
-| Angular / CLI / build tools | `22.3.0`, pinned in `frontend/package.json`. |
-| TypeScript | `6.0.3`, pinned in `frontend/package.json`. |
-| Frontend transitive dependencies | Exact resolutions and integrity hashes in `frontend/package-lock.json`. |
-| Nginx | Manifest digest pinned in `frontend/Dockerfile`; the digest fixes the image even if its tag changes. |
+| Node.js | `24.22.3`, pinned in `src/main/java/tuke/sk/clearify/frontend/Dockerfile`, `.nvmrc`, and `package.json`. |
+| npm | `11.19.0`, pinned in `src/main/java/tuke/sk/clearify/frontend/Dockerfile` and `package.json`. |
+| Angular / CLI / build tools | `22.3.0`, pinned in `src/main/java/tuke/sk/clearify/frontend/package.json`. |
+| TypeScript | `6.0.3`, pinned in `src/main/java/tuke/sk/clearify/frontend/package.json`. |
+| Frontend transitive dependencies | Exact resolutions and integrity hashes in `src/main/java/tuke/sk/clearify/frontend/package-lock.json`. |
+| Nginx | Manifest digest pinned in `src/main/java/tuke/sk/clearify/frontend/Dockerfile`; the digest fixes the image even if its tag changes. |
 | Additional services/plugins | TODO: select integrations before adding their configuration and pinned versions. |
 
 Commit Dockerfiles, Compose configuration, Maven configuration, and
@@ -191,21 +191,21 @@ APP_NAME='Clearify local' java -jar target/clearify.jar
 ```
 
 For frontend development, install Node `24.22.3` and npm `11.19.0`. If using a
-Node version manager, `frontend/.nvmrc` identifies the Node version. A global
+Node version manager, `src/main/java/tuke/sk/clearify/frontend/.nvmrc` identifies the Node version. A global
 Angular CLI is unnecessary; npm scripts use the project CLI.
 
 In a second terminal:
 
 ```sh
-cd frontend
+cd src/main/java/tuke/sk/clearify/frontend
 npm ci
 npm start
 ```
 
 Open <http://localhost:4200>. Requests to `/api/` go to the backend on port `8080`
-through `frontend/proxy.conf.json`. This development server reloads frontend
-changes. To build the production frontend, run `npm run build` from `frontend/`;
-the output is `frontend/dist/clearify/browser/`. Use Docker Compose for the
+through `src/main/java/tuke/sk/clearify/frontend/proxy.conf.json`. This development server reloads frontend
+changes. To build the production frontend, run `npm run build` from `src/main/java/tuke/sk/clearify/frontend/`;
+the output is `src/main/java/tuke/sk/clearify/frontend/dist/clearify/browser/`. Use Docker Compose for the
 complete production-style local stack. Stop direct runs with Ctrl+C.
 
 ## Troubleshooting
