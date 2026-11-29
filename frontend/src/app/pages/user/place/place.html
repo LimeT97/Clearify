@@ -1,0 +1,129 @@
+<div class="workspace">
+  <section class="workspace-content" [appInstitutionTheme]="place?.category || ''">
+    @if(place;as i){
+    <a
+      class="back-link"
+      [routerLink]="chat?'/user/results':'/user/info'"
+      [queryParams]="chat?{chat:chat.id}:{}"
+      >← Späť na {{chat?'výsledky':'inštitúcie'}}</a
+    >
+    <div class="row between wrap">
+      <div>
+        <span class="badge">{{i.category}}</span>
+        <h1>{{i.name}}</h1>
+        <p>{{i.branch}}</p>
+      </div>
+    </div>
+    <div class="institution-layout">
+      <nav class="detail-tabs" aria-label="Obsah pobočky">
+        <button type="button" [class.selected]="tab==='procedures'" (click)="tab='procedures'">
+          Postupy a checklisty</button
+        ><button type="button" [class.selected]="tab==='faq'" (click)="tab='faq'">
+          Informácie a FAQ</button
+        ><button type="button" [class.selected]="tab==='reviews'" (click)="tab='reviews'">
+          Hodnotenie inštitúcie
+        </button>
+      </nav>
+      <div class="institution-main">
+        @if(tab==='procedures'){@for(p of procedures;track p.id){
+        <article class="procedure-card" [id]="p.id">
+          <h2>{{p.title}}</h2>
+          <p>{{p.summary}}</p>
+          @if(p.summarySourceId;as sourceId){@if(source(sourceId)?.url;as url){
+          <p class="small-note">
+            <a [href]="url" target="_blank" rel="noopener noreferrer"
+              >{{source(sourceId)?.name}} ↗</a
+            >
+          </p>
+          }}
+          <ol class="procedure-steps">
+            @for(step of p.steps;track $index){
+            <li>{{step|displayText}}</li>
+            }
+          </ol>
+          <details class="checklist">
+            <summary>Čo je dobré priniesť</summary>
+            <ul>
+              @for(item of p.checklist;track $index){
+              <li>
+                {{item|displayText}}@if(source(p.sourceId)?.kind!=='demo'){<span class="small-note">
+                  · {{source(p.sourceId)?.name}}</span
+                >}
+              </li>
+              }
+            </ul>
+          </details>
+          @if(source(p.sourceId)?.kind!=='demo'){
+          <div class="provenance">
+            <span>Zdroj: {{source(p.sourceId)?.name||'Zdroj nie je dostupný'}}</span
+            >@if(p.reviewedAt&&!p.reviewer?.startsWith('Demo')){<span
+              >Posledná kontrola: {{p.reviewedAt|date:'dd.MM.yyyy'}} · {{p.reviewer}}</span
+            >}
+          </div>
+          } <app-reviews subjectType="procedure" [subjectId]="p.id" />
+        </article>
+        }@empty{
+        <div class="empty-card">
+          <h2>Postup zatiaľ pripravujeme</h2>
+          <p>Obráť sa na uvedený kontakt pobočky.</p>
+        </div>
+        }} @if(tab==='faq'){@for(f of facts;track f.id){
+        <article class="procedure-card">
+          <h2>{{f.title}}</h2>
+          <p class="preserve-lines">{{f.text|displayText}}</p>
+          @if(source(f.sourceId)?.kind!=='demo'){
+          <div class="provenance">
+            <span>Zdroj: {{source(f.sourceId)?.name}}</span
+            >@if(f.reviewedAt&&!f.reviewer?.startsWith('Demo')){<span
+              >Posledná kontrola: {{f.reviewedAt|date:'dd.MM.yyyy'}} · {{f.reviewer}}</span
+            >}@else{<span>Podklad načítaný: {{source(f.sourceId)?.addedAt|date:'dd.MM.yyyy'}}</span
+            >}
+          </div>
+          }
+        </article>
+        }@empty{
+        <p>Informácie pobočky čakajú na doplnenie.</p>
+        }} @if(tab==='reviews'){<app-reviews subjectType="institution" [subjectId]="i.id" />}
+      </div>
+      <aside class="paper branch-info" aria-label="Kontaktné informácie pobočky">
+        <h2>Informácie o pobočke</h2>
+        <dl class="branch-facts">
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+            <dt>Adresa</dt>
+            <dd>{{i.address}}</dd>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m5 3 4 1 1 5-2 2a15 15 0 0 0 5 5l2-2 5 1 1 4c-1 3-4 3-7 2C8 19 4 15 2 9 1 6 2 4 5 3Z"
+              />
+            </svg>
+            <dt>Kontakt</dt>
+            <dd>{{i.contact}}</dd>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <dt>Otvorenie</dt>
+            <dd>Pred návštevou si potvrď aktuálne hodiny.</dd>
+          </div>
+        </dl>
+        @if(i.sourceUrl){
+        <div class="provenance">
+          <a [href]="i.sourceUrl" target="_blank" rel="noopener noreferrer">Oficiálny zdroj ↗</a
+          ><span>Zdroj skontrolovaný: {{i.sourceCheckedAt|date:'dd.MM.yyyy'}}</span>
+        </div>
+        }
+      </aside>
+    </div>
+    }@else{
+    <h1>Pobočka sa nenašla</h1>
+    <a routerLink="/user/info">Prejsť na zoznam inštitúcií</a>}
+  </section>
+</div>

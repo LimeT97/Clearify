@@ -1,0 +1,38 @@
+<section class="content-page">
+  <span class="eyebrow">MIESTA, KTORÉ TI MÔŽU POMÔCŤ</span>
+  <h1>{{selectedName||'Inštitúcie a pobočky'}}</h1>
+  <nav class="catalog-filters" aria-label="Filtrovať inštitúcie">
+    <a
+      routerLink="/user/info"
+      [class.selected]="!selected"
+      [attr.aria-current]="!selected?'page':null"
+      >Všetky · {{store.state().institutions.length}}</a
+    >
+    @for(c of categories;track c.id){<a
+      routerLink="/user/info"
+      [queryParams]="{category:c.id}"
+      [class.selected]="selected===c.id"
+      [attr.aria-current]="selected===c.id?'page':null"
+      >{{c.label}} · {{count(c.label)}}</a
+    >}
+  </nav>
+  <div class="institution-grid">
+    @for(i of institutions;track i.id){<a
+      class="institution-card"
+      [appInstitutionTheme]="i.category"
+      [routerLink]="['/user/place',i.id]"
+      ><span class="badge">{{i.category}}</span>
+      <h2>{{i.name}}</h2>
+      <p>{{i.branch}}</p>
+      <p>{{i.address}}</p>
+      @if(i.sourceCheckedAt){
+      <p class="small-note">Zdroj skontrolovaný {{i.sourceCheckedAt|date:'dd.MM.yyyy'}}</p>
+      }<span class="card-action">Profil a zdroje →</span></a
+    >}@empty{
+    <div class="empty-card">
+      <p>V tejto kategórii zatiaľ nemáme žiadne pracovisko.</p>
+      <a routerLink="/user/info">Zobraziť všetky inštitúcie</a>
+    </div>
+    }
+  </div>
+</section>

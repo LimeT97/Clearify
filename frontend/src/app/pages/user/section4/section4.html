@@ -1,0 +1,21 @@
+<section class="content-page">
+  <span class="eyebrow">ACCOUNT</span>
+  <h1>Tvoj profil</h1>
+  <div class="row wrap">
+    <span class="demo-chip">{{store.account().role}}</span
+    ><span>{{store.account().name|displayText}}</span>
+  </div>
+  <div class="stats-row">
+    <div><strong>{{reputation}}</strong><span>Reputácia z hlasov</span></div>
+    <div><strong>{{reviews.length}}</strong><span>Recenzie</span></div>
+    <div><strong>{{store.chats().length}}</strong><span>Konverzácie</span></div>
+  </div>
+  <dl class="profile-fields">
+    @for(field of fields;track field){
+    <div>
+      <dt>{{field}}</dt>
+      <dd>PLACEHOLDER</dd>
+    </div>
+    }
+  </dl>
+</section>
