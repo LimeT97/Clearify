@@ -42,7 +42,7 @@
           type="url"
           placeholder="https://…"
           required
-        /><label for="source-excerpt">Text zdroja</label
+        /><label for="source-published">Dátum publikovania zdroja · ak je známy</label><input id="source-published" name="publishedAt" type="date" [(ngModel)]="sourcePublishedAt" /><label for="source-excerpt">Text zdroja</label
         ><textarea
           id="source-excerpt"
           name="excerpt"
@@ -81,15 +81,15 @@
       </article>
       }@empty{
       <p>Zatiaľ žiadny zdroj.</p>
-      }<button class="button" type="button" [disabled]="!sources.length" (click)="generate()">
-        Pripraviť profil a GrillMe →
+      }<button class="button" type="button" [disabled]="!store.content.usableSources(institutionId).length" (click)="generate()">
+        Pripraviť podklady na kontrolu →
       </button>
     </section>
   </div>
   } @if(tab==='grill'){
   <div class="row between">
     <h2>Potvrď, uprav alebo zamietni</h2>
-    <span class="small-note">Interné stavy · používateľ vidí zdroj a dátum</span>
+    <span class="small-note">Rozhodnutie sa viaže na konkrétnu revíziu a podklady</span>
   </div>
   @for(f of facts;track f.id){
   <article class="paper grill-card">
@@ -97,6 +97,8 @@
       <h3>{{f.title}}</h3>
       <span class="internal-state">{{f.decision}}</span>
     </div>
+    <label>Druh informácie<select [ngModel]="fields[f.id]??f.field??'general'" (ngModelChange)="fields[f.id]=$event"><option value="general">Informácia / FAQ</option><option value="address">Adresa</option><option value="contact">Kontakt</option><option value="opening">Otvorenie</option></select></label>
+    <label>Podklady revízie<select multiple [ngModel]="sourceSelections[f.id]??f.sourceIds??[f.sourceId]" (ngModelChange)="sourceSelections[f.id]=$event">@for(source of sources;track source.id){<option [value]="source.id" [disabled]="!source.text.trim()">{{source.name}}</option>}</select></label>
     <label [for]="'fact-'+f.id">Obsah informácie</label
     ><textarea
       [id]="'fact-'+f.id"
@@ -111,7 +113,7 @@
       ><button class="button danger" type="button" (click)="decide('fact',f,false)">
         Zamietnuť</button
       >@if(f.reviewedAt){<span class="small-note"
-        >{{f.reviewer|displayText}} · {{f.reviewedAt|date:'dd.MM.yyyy'}}</span
+        >{{f.reviewer}} · {{f.reviewedAt|date:'dd.MM.yyyy'}}</span
       >}
     </div>
   </article>
@@ -121,6 +123,7 @@
       <h3>{{p.title}}</h3>
       <span class="internal-state">{{p.decision}}</span>
     </div>
+    <label>Podklady revízie<select multiple [ngModel]="sourceSelections[p.id]??p.sourceIds??[p.sourceId]" (ngModelChange)="sourceSelections[p.id]=$event">@for(source of sources;track source.id){<option [value]="source.id" [disabled]="!source.text.trim()">{{source.name}}</option>}</select></label>
     <label [for]="'summary-'+p.id">Stručný popis</label
     ><textarea
       [id]="'summary-'+p.id"
@@ -149,7 +152,7 @@
       ><button class="button danger" type="button" (click)="decide('procedure',p,false)">
         Zamietnuť</button
       >@if(p.reviewedAt){<span class="small-note"
-        >{{p.reviewer|displayText}} · {{p.reviewedAt|date:'dd.MM.yyyy'}}</span
+        >{{p.reviewer}} · {{p.reviewedAt|date:'dd.MM.yyyy'}}</span
       >}
     </div>
   </article>
@@ -158,7 +161,7 @@
   }} @if(tab==='procedures'){
   <section class="paper narrow">
     <span class="eyebrow">MENEJ RUČNÉHO ZADÁVANIA</span>
-    <h2>Pomenuj postup. Potom ho skontroluj.</h2>
+    <h2>Pomenuj postup a priprav jeho obsah na kontrolu.</h2>
     <form class="stack" (ngSubmit)="generateProcedure()">
       <label for="procedure-name">Názov postupu</label
       ><input
@@ -168,15 +171,15 @@
         required
         maxlength="150"
         placeholder="Napr. Prvá návšteva po skončení školy"
-      /><button class="button" type="submit" [disabled]="!procedureTitle.trim()||!sources.length">
-        Pripraviť návrh → GrillMe
+      /><button class="button" type="submit" [disabled]="!procedureTitle.trim()||!store.content.usableSources(institutionId).length">
+        Vytvoriť návrh na kontrolu
       </button>
     </form>
   </section>
   } @if(tab==='reviews'){@for(r of reviews;track r.id){
   <article class="paper">
     <div class="row between wrap">
-      <h3>{{r.author|displayText}}</h3>
+      <h3>{{r.author}}</h3>
       <span>{{r.subjectType==='procedure'?'POSTUP':'INŠTITÚCIA'}} · skóre {{score(r)}}</span>
     </div>
     <p>{{r.text}}</p>
@@ -201,7 +204,7 @@
   }} @if(tab==='platform'&&admin){
   <div class="management-grid">
     <section class="paper">
-      <h2>Pridať inštitúciu</h2>
+      <h2>Pridať inštitúciu alebo pobočku</h2>
       <form class="stack" (ngSubmit)="addInstitution()">
         <label for="institution-name">Názov</label
         ><input
@@ -227,7 +230,7 @@
       </form>
     </section>
     <section class="paper">
-      <h2>Priradiť REPRESENTATIVE</h2>
+      <h2>Priradiť REPRESENTATIVE</h2><label><input type="checkbox" [(ngModel)]="wholeInstitution" /> Všetky pobočky inštitúcie</label>
       <p>Inštitúcia: {{institution?.name}}</p>
       <form class="stack" (ngSubmit)="addRepresentative()">
         <label for="representative-name">Zobrazované meno</label
@@ -251,7 +254,7 @@
     <h2>Priradenia účtov</h2>
     @for(a of store.state().representatives;track a.id){
     <div class="source-row">
-      <strong>{{a.name|displayText}}</strong><span> · REPRESENTATIVE</span>@for(id of
+      <strong>{{a.name}}</strong><span> · REPRESENTATIVE</span>@for(id of
       a.institutionIds;track id){
       <p>{{institutionName(id)}}</p>
       }
@@ -260,3 +263,7 @@
   </section>
   }
 </section>
+
+<section class="content-page"><h2>História rozhodnutí</h2>@for(entry of store.state().reviewHistory||[];track entry.id){
+ @if(store.canManage(entry.snapshot.institutionId)&&entry.snapshot.institutionId===institutionId){<p>{{entry.snapshot.title}} · revízia {{entry.revision}} · {{entry.decision}} · {{entry.reviewerName}} · {{entry.reviewedAt|date:'dd.MM.yyyy HH:mm'}}</p>}}
+<h2>Nahlásené informácie</h2>@for(report of reports;track report.id){<p>{{report.contentType}} · {{report.contentId}} · revízia {{report.revision}} · {{report.reason}}</p>}</section>

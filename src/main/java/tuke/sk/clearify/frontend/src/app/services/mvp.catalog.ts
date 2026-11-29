@@ -190,48 +190,23 @@ export function publicCatalog() {
   return { institutions, sources, facts };
 }
 
-/** Add the researched catalog without deleting saved chats, edits, votes or custom records. */
+
+/** Append catalog records without rewriting stored content, source evidence or review history. */
 export function migrateCatalog(state: DemoState, fresh: DemoState): DemoState {
   if (state.catalogVersion === CATALOG_REVISION) return state;
-  const oldNames = ['Centrum pracovných možností', 'Zdravie Plus', 'Akadémia budúcnosti'];
+  const seedNames: Record<string,string> = { work:'Centrum pracovných možností', insurance:'Zdravie Plus', university:'Akadémia budúcnosti' };
   const institutions = [...state.institutions];
-  for (const next of fresh.institutions) {
-    const index = institutions.findIndex((i) => i.id === next.id);
-    if (index < 0) institutions.push(next);
-    else if (oldNames.includes(institutions[index].name))
-      institutions[index] = { ...institutions[index], ...next };
+  for (const item of fresh.institutions) {
+    const index = institutions.findIndex((existing) => existing.id === item.id);
+    if (index < 0) institutions.push(item);
+    else if (institutions[index].name === seedNames[item.id]) {
+      // Only a known seed ID/name pair is renamed. User-edited contacts and evidence stay intact.
+      institutions[index] = { ...institutions[index], name: item.name };
+    }
   }
-  const sources = state.sources.filter(
-    (s) =>
-      !['work', 'insurance', 'university'].includes(s.institutionId) ||
-      s.id !== 'source-' + s.institutionId,
-  );
-  for (const source of fresh.sources)
-    if (!sources.some((s) => s.id === source.id)) sources.push(source);
-  const isOldSeed = (f: Fact) =>
-    /^(hours|faq)-(work|insurance|university)$/.test(f.id) &&
-    f.reviewer === 'Demo REPRESENTATIVE' &&
-    f.reviewedAt === '2026-11-28T10:00:00.000Z';
-  const facts = state.facts
-    .filter((f) => !isOldSeed(f))
-    .map((f) =>
-      ['work', 'insurance', 'university'].includes(f.institutionId) &&
-      f.sourceId === 'source-' + f.institutionId &&
-      f.reviewer
-        ? { ...f, sourceId: 'demo-source-' + f.institutionId }
-        : f,
-    );
-  for (const fact of fresh.facts) if (!facts.some((f) => f.id === fact.id)) facts.push(fact);
-  const demoProcedureIds = [
-    'after-secondary',
-    'bachelor-continue',
-    'bachelor-stop',
-    'insurance-check',
-  ];
-  const procedures = state.procedures.map((p) =>
-    demoProcedureIds.includes(p.id) && p.sourceId === 'source-' + p.institutionId
-      ? { ...p, sourceId: 'demo-source-' + p.institutionId }
-      : p,
-  );
-  return { ...state, catalogVersion: CATALOG_REVISION, institutions, sources, facts, procedures };
+  const sources = [...state.sources];
+  for (const item of fresh.sources) if (!sources.some((existing) => existing.id === item.id)) sources.push(item);
+  const facts = [...state.facts];
+  for (const item of fresh.facts) if (!facts.some((existing) => existing.id === item.id)) facts.push(item);
+  return { ...state, catalogVersion: CATALOG_REVISION, institutions, sources, facts, procedures: [...state.procedures] };
 }

@@ -25,10 +25,10 @@ These describe the intended product, not completed functionality.
 
 | Area | Verified position |
 |---|---|
-| Application | The floating chat and results view consume streamed AI answers, retain browser history and navigation context, show errors, and support cancellation. The complete MVP flows remain unfinished. |
+| Application | Clearify routes and named pages are connected in one frontend. Chat persists partial output, validates procedure context, separates the latest complete result and reports interruptions. Published branch data and revision-bound content reviews are implemented locally. Full retrieval and production identity remain unfinished. |
 | Startup | Docker Compose builds and runs frontend and backend containers locally, using pinned runtime images and Maven Wrapper configuration. See [getting started](./getting-started.md) for prerequisites, environment variables, startup/shutdown, local development, and troubleshooting. |
 | Source layout | Frontend and backend folders are under `src/main/java/tuke/sk/clearify/`. |
-| Verification | Earlier container builds and the backend smoke test were recorded as passed. The AI increment separately recorded 10 backend tests, 21 frontend tests, and a production build as passed; see the [historical results](./changelog.md#2026-11-29--streaming-chat-adapter). These checks were not rerun during documentation consolidation. |
+| Verification | Current repair checks and their results are recorded in the latest changelog entry. Earlier AI results remain historical and are not substituted for current verification. |
 | Integrations | A configurable, server-only AI Chat Completions adapter is implemented. Live provider compatibility and latency remain unverified. Database retrieval, document ingestion, web search, and generated institution cards are not implemented. |
 | Documentation | Project documentation is being established. Principles, standards, workflows, and the MVP and technical decision record are populated. |
 | Domain specifications | Seven domains are mapped. Situation Guidance has approved [processes](../specifications/domains/situation-guidance/processes.md), [class/sequence diagrams](../specifications/domains/situation-guidance/model.md), and a [logical database design](../specifications/domains/situation-guidance/database.md), with eight reviewed diagrams and 27 checked scenarios. Institutions and Branches now has five approved [processes](../specifications/domains/institutions-and-branches/processes.md), a [class/sequence model](../specifications/domains/institutions-and-branches/model.md), and a [four-table logical design](../specifications/domains/institutions-and-branches/database.md), with seven reviewed diagrams and 31 checked scenarios. The other five domains remain unspecified; concrete external contracts remain open. |
@@ -66,7 +66,7 @@ Confirm provider compatibility and measure a real request with a locally configu
 
 ## Open work
 
-- Implement the guidance, institution details, checklists, GrillMe, and feedback flows.
+- Connect real sourced guidance and model-generated profile/procedure drafts. Local institution details, review revisions, checklists and feedback are implemented; they are not a database-backed service.
 - Agree database technology and physical persistence. Situation Guidance has a logical schema; the other domains' storage designs remain pending.
 - Confirm the AI provider, exact model, protocol compatibility, and budget; validate a real request and measure latency. The streaming adapter is implemented.
 - Agree internet search, scraping, document processing, and supported source formats.
@@ -75,9 +75,24 @@ Confirm provider compatibility and measure a real request with a locally configu
 - Specify authentication. Guest guidance is allowed; account-linked conversations are private and retained until their owner deletes them. Detailed guidance and history processes are being specified.
 - Implement the approved account-owned chat storage, retention, and deletion behavior, and agree external-model data handling. The current AI increment uses browser local storage without backend authentication or database persistence.
 - Agree scheduling and notification mechanisms if required by the approved scope.
-- Reconcile the recorded Angular 22.3.0 baseline with the current frontend manifest, which declares Angular 21. The AI increment retained Angular 21 and its lockfile; this documentation consolidation changes no dependency versions.
-- Agree how information freshness and uncertainty are presented.
+- Keep Angular 21 as the current implementation baseline — it matches the manifest and lockfile; the historical Angular 22.3.0 scaffold baseline is superseded for this cleanup.
+- Information items now display verification state, verification date, verifier and source publication date when known. Freshness thresholds remain undecided.
 - Specify the five remaining domains and reconcile their contracts with Situation Guidance and Institutions and Branches, including account identity/provisioning, institution/branch references and membership, content/review revisions, source dates, and review-change consistency. Keep the approved cross-domain references and last-resort contact rule consistent as owner specifications are completed.
 - Verify the complete demonstration scenarios once implemented.
 
 See the getting-started guide for setup and the changelog for changes and verification details.
+
+
+## Approved implementation corrections — 2026-11-29
+
+- Keep one frontend and named Clearify pages — remove the duplicated tree and obsolete numbered screens.
+- Keep partial messages and complete recommendations separately — refresh or a failed follow-up must not erase previous guidance or pass partial text off as complete.
+- Retain complete user circumstances and selected procedure context — never silently substitute a prefix of the original question for decisive information.
+- Publish contact data from reviewed information — rejection must affect every consumer.
+- Bind approvals to content revisions and sources — content edits invalidate old approval; changes and decisions commit together locally.
+- Show Overené/Neoverené with verification date, reviewer and actual source publication date — this newer user decision supersedes the old preference against binary verification labels. Unknown dates remain unknown.
+- Separate organization/branch assignment scopes and content-specific reports — keep stable account IDs in review history.
+- Leave database, live web retrieval and real profile-generation AI for the next increment — disabled retrieval ports do not fabricate evidence.
+
+`generateProfile` currently prepares source-text review drafts only. No model-generated profile is claimed.
+Legacy clarifications remain untouched; current repairs do not read or alter specifications.
