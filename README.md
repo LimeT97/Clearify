@@ -4,7 +4,7 @@ Java/Spring Boot backend and Angular frontend. This repository currently provide
 a runnable scaffold with a backend status endpoint; application features,
 database integration, and external API integrations are still to be implemented.
 
-See [setup.md](setup.md) for prerequisites, `.env.example` usage, API key handling,
+See [getting started](documentation/getting-started.md) for prerequisites, `.env.example` usage, API key handling,
 Docker Compose commands, local builds, version pins, and troubleshooting.
 
 Quick start from the repository root:

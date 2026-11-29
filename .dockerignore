@@ -16,5 +16,5 @@
 **/dist
 **/.angular
 .cache
-frontend
+src/main/java/tuke/sk/clearify/frontend
 *.log

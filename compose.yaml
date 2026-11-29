@@ -17,7 +17,7 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: ./src/main/java/tuke/sk/clearify/frontend
       dockerfile: Dockerfile
     depends_on:
       backend:

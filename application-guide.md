@@ -1,191 +1,184 @@
-# Clearify – opis aplikácie a používateľský sprievodca
+# Clearify — Application description and user guide
 
-## Účel dokumentu a stav projektu
+## Document purpose and project status
 
-Tento dokument opisuje dohodnutú funkcionalitu, používanie aplikácie a návrh stránok pre jednotlivých aktérov. Návrh stránok je oddelený od aktuálne implementovaných backendových endpointov.
+This document describes the intended application, how people use it, and the proposed pages for each actor. Proposed frontend routes are separate from implemented backend endpoints. Detailed information and source rules belong in domain analysis.
 
-Pri kontrole aktuálneho checkoutu je projekt spustiteľná kostra aplikácie s kontrolou dostupnosti backendu. Angular súbor `frontend/src/app/app.routes.ts` je prázdny; nižšie uvedené produktové stránky preto predstavujú cieľový návrh, nie hotové routy. Prihlásenie ani ostatné obchodné API zatiaľ nie sú implementované.
+The current project is a runnable scaffold that checks backend availability. The route file at `src/main/java/tuke/sk/clearify/frontend/src/app/app.routes.ts` is empty, so the product pages below describe the target application rather than working routes. Sign-in and the other product APIs are not implemented yet.
 
-## Na čo Clearify slúži
+## What Clearify is for
 
-Clearify pomáha človeku zistiť, čo má urobiť pri konkrétnej životnej situácii a na ktorú inštitúciu sa obrátiť. Používateľ opíše problém vlastnými slovami. Aplikácia odporučí relevantné inštitúcie, zobrazí konkrétne ďalšie kroky a umožní pokračovať doplňujúcimi otázkami.
+Clearify helps people understand what to do in a particular life situation and which institution to contact. A person describes the problem in their own words. The application recommends relevant institutions, presents practical next steps, and allows follow-up questions.
 
-Príklad: používateľ skončil bakalárske štúdium a nepokračuje ďalej. Clearify zohľadní, či už pracuje, a odporučí súvisiace postupy na úrade práce a v zdravotnej poisťovni. Odporúčania musia mať zdroje a zohľadňovať jeho situáciu.
+### Example user story
 
-Inštitúcie spravujú svoje zdroje a schvaľujú informácie prostredníctvom svojich zástupcov. Platforma má obmedziť ručné zadávanie: model pripraví návrhy z dodaných podkladov a zodpovedná osoba ich skontroluje.
+A person has completed a bachelor's degree and does not plan to continue studying. Clearify takes their circumstances, including whether they are already employed, into account and identifies relevant procedures involving the employment office and health insurer. The guidance is based on applicable sources and the person's situation; the example itself does not establish legal obligations or deadlines.
 
-## Aktéri
+Institutions contribute sources and review information through their representatives. The platform aims to reduce manual entry: the model prepares drafts from supplied material and a responsible person reviews them.
 
-| Aktér | Zodpovednosť |
-| --- | --- |
-| USER | Kladie otázky, vyhľadáva informácie, používa postupy a pridáva hodnotenia. |
-| REPRESENTATIVE | Zastupuje pridelenú inštitúciu; spravuje jej zdroje, profil, informácie a postupy. |
-| ADMIN | Spravuje platformu, inštitúcie a účty; môže tiež overovať a opravovať informácie. |
-| Guest | Používa verejné vyhľadávanie bez prihlásenia; nemôže pridávať recenzie ani hlasovať. |
+## Actors
 
-„Account“ je spoločné označenie účtu. Pôvodný „admin inštitúcie“ je REPRESENTATIVE. Pôvodný „overseer“ alebo „admin portálu“ je ADMIN, nie ďalšia samostatná rola.
+`Account` is the shared term for an account. The three account roles are USER, REPRESENTATIVE, and ADMIN. Guest describes access without signing in, rather than another account role.
 
-## Základný priebeh používania
+| Actor | Purpose |
+|---|---|
+| USER | Asks questions, finds information, follows procedures, and contributes reviews and ratings. |
+| REPRESENTATIVE | Represents an assigned institution and manages its sources, profile, information, and procedures. |
+| ADMIN | Manages the platform, institutions, and accounts, and can also review and correct information. |
+| Guest | Uses public search without signing in; cannot submit reviews or votes. |
 
-1. Používateľ opíše problém.
-2. Chat si vyžiada chýbajúci kontext, ak je potrebný na odporúčanie.
-3. Model hľadá v lokálnej databáze, potom v dodaných URL a dokumentoch a nakoniec na internete, ak odpoveď chýba alebo je príliš stará.
-4. Výsledky zobrazia relevantné inštitúcie a stručné konkrétne riešenia.
-5. Používateľ otvorí detail inštitúcie alebo postupu.
-6. Chat umožní doplňujúce otázky so zachovaním pôvodného problému aj kontextu otvorenej pobočky.
-7. Prihlásený používateľ môže pridať skúsenosť alebo nahlásiť nesprávnu informáciu.
-8. Zástupca inštitúcie spätnú väzbu vyhodnotí a informáciu potvrdí, upraví alebo odmietne.
+## Basic user journey
 
-## Pravidlá informácií a zdrojov
+1. The person describes their problem.
+2. The chat asks for missing context when it is needed for relevant guidance.
+3. The model uses available information and sources to prepare a response.
+4. Results show relevant institutions and concise, practical guidance.
+5. The person opens an institution or procedure detail.
+6. The chat supports follow-up questions while retaining the original problem and the context of the selected branch.
+7. A signed-in user can share an experience or report incorrect information.
+8. The institution's representative reviews the feedback and confirms, corrects, or rejects the information.
 
-- Priorita zdrojov je lokálna databáza → dodané URL a dokumenty → internet.
-- Doplnené tvrdenia modelu musia mať uvedený zdroj.
-- Používateľ vidí zdroj a dátum poslednej kontroly alebo schválenia. Dátum kontroly sa nesmie zamieňať s dátumom publikovania zdroja.
-- Staršia kontrola automaticky neznamená nepravdivú informáciu. Zastaranosť je interná metrika, ktorá môže vyvolať kontrolu ďalšieho zdroja.
-- Informácia označená ako nepravdivá alebo neaktuálna sa prestane zobrazovať.
-- Už získané informácie sa majú opätovne používať a posúvať do procesu kontroly; neschvaľujú sa nanovo pri každom zobrazení.
-- Pri novom internetovom postupe bez dôveryhodnejšej alternatívy musí používateľ rozpoznať jeho pôvod a neistotu. Finálne znenie označenia ešte treba dohodnúť.
-- Ak nie sú známe spoľahlivé otváracie hodiny, aplikácia odporučí kontakt a vhodnú inú pobočku alebo podobnú otvorenú službu.
-- Schválenie je dohľadateľné ku konkrétnej osobe. REPRESENTATIVE rozhoduje iba v rámci svojej pridelenej inštitúcie alebo domény.
+## Proposed frontend pages
 
-## Navrhnuté frontendové stránky
+These paths describe the proposed navigation. They are not yet connected in the current frontend scaffold.
 
-Tieto cesty predstavujú návrh navigácie. Aktuálna Angular kostra ich ešte nemá zapojené.
+| Path | Content |
+|---|---|
+| `/login` | Sign in or continue as a guest. |
+| `/user` | Entry point to the user area. |
+| `/user/ask` | Describe the initial problem. |
+| `/user/results?chat=:chatId` | Recommendations in the context of a particular conversation. |
+| `/user/place/:institutionId` | Institution or branch details. |
+| `/user/place/:institutionId?chat=:chatId&procedure=:procedureId` | Details with a selected procedure and conversation context. |
+| `/user/info` | Institution directory. |
+| `/user/info?category=:category` | Institution directory filtered by category. |
+| `/user/faq` | Common problems and life situations. |
+| `/user/profile` | Account profile, reputation, and activity. |
+| `/representative` | Management of the assigned institution. |
+| `/admin` | Platform administration. |
 
-| Cesta | Obsah |
-| --- | --- |
-| `/login` | Prihlásenie a pokračovanie ako hosť. |
-| `/user` | Vstup do používateľskej časti. |
-| `/user/ask` | Úvodné zadanie problému. |
-| `/user/results?chat=:chatId` | Výsledky odporúčaní v kontexte konkrétnej konverzácie. |
-| `/user/place/:institutionId` | Detail inštitúcie alebo pobočky. |
-| `/user/place/:institutionId?chat=:chatId&procedure=:procedureId` | Detail s vybraným postupom a kontextom konverzácie. |
-| `/user/info` | Adresár inštitúcií. |
-| `/user/info?category=:category` | Adresár filtrovaný podľa kategórie. |
-| `/user/faq` | Časté problémy a životné situácie. |
-| `/user/profile` | Profil, reputácia a aktivita používateľa. |
-| `/representative` | Správa pridelenej inštitúcie. |
-| `/admin` | Správa platformy; pôvodná časť overseera. |
+## Sign-in
 
-Navrhnuté identifikátory kategórií: `offices`, `hospitals`, `services`, `schools`, `companies`, `insurance`. Kategórie majú byť rozšíriteľné; ich konečný rozsah nie je podmienkou MVP. Súkromné firemné informácie a whitelist nie sú súčasťou MVP.
+The proposed `/login` page offers email and password, Google and Facebook sign-in, and an option to continue as a guest. The authentication integration still needs to be agreed and implemented.
 
-## Prihlásenie
+After signing in, people can access features permitted by their account. Guests can search public information but cannot submit reviews or votes. The backend must enforce permissions; hiding frontend buttons is insufficient.
 
-Stránka `/login` má ponúknuť e-mail a heslo, možnosť prihlásenia cez Google a Facebook a pokračovanie ako hosť.
+## Guide for USER
 
-Po prihlásení sa sprístupnia funkcie podľa oprávnení účtu. Hosť môže vyhľadávať verejné informácie, ale nepridáva recenzie ani hlasy. Reálne oprávnenia musí kontrolovať backend; samotné skrytie tlačidiel vo frontende nestačí.
+### Describe a problem
 
-## Sprievodca pre USER
+On `/user/ask`, the user describes their situation. Submitting it displays results and opens the chat automatically. If important details are missing, the chat asks for them.
 
-### Zadanie problému
+### Results
 
-Na stránke `/user/ask` používateľ napíše svoju situáciu. Po odoslaní sa zobrazia výsledky a automaticky sa otvorí chat. Ak chýbajú rozhodujúce údaje, chat sa na ne dopýta.
+Each card has a white background, a colored category tag, an institution name, and concise, practical guidance. The text should explain the next action for the person's situation. Applicable conditions and sources accompany the guidance.
 
-### Výsledky
+Results support filtering by relevance, distance, and opening status. Location comes from the device or is entered manually.
 
-Každá karta má biele pozadie, farebný tag kategórie, názov inštitúcie a stručné konkrétne riešenie. Text má povedať, čo má používateľ urobiť, napríklad „Ak nepokračuješ v štúdiu a nemáš prácu, môžeš požiadať o zaradenie do evidencie uchádzačov o zamestnanie.“ Podmienky a zdroje sa doplnia podľa konkrétneho prípadu.
+### Institution details
 
-Výsledky majú umožniť filtrovanie podľa relevantnosti, vzdialenosti a otvorenia. Poloha sa získa zo zariadenia alebo sa zadá ručne.
+The top section contains the name, category tag, and branch identification. Below the navigation and its dividing line, the proposed layout has two columns:
 
-### Detail inštitúcie
+- Approximately 60% on the left: procedures and checklists, information and FAQ, and institution ratings.
+- Approximately 40% on the right: address, contact details, opening hours, source links, and review date.
 
-Horná časť obsahuje názov, tag kategórie a označenie pobočky. Pod navigáciou a jej deliacou čiarou nasledujú dva stĺpce:
+A procedure contains practical steps and an expandable “What to bring” section. The checklist lists documents and other useful items without completion statuses.
 
-- Ľavých približne 60 %: postupy a checklisty, informácie a FAQ, hodnotenie inštitúcie.
-- Pravých približne 40 %: adresa, kontakt, otvorenie, odkazy na zdroje a dátum kontroly.
+### Continue the conversation
 
-Postup obsahuje konkrétne kroky a rozbaľovaciu časť „Čo je dobré priniesť“. Checklist uvádza potrebné alebo odporúčané dokumenty a veci bez stavov vybavenia.
+The guide's proposed chat is a floating window in the bottom-right corner, opened through a message icon. It can be opened and closed without losing the conversation or draft message. Final placement belongs in the frontend design specifications.
 
-### Pokračovanie v chate
+Opening a branch or procedure adds that context to the original problem. The user can return to a saved conversation later. Institution representatives receive relevant feedback and proposed information for review rather than private conversations.
 
-Chat je plávajúce okno vpravo dole pod ikonou správy. Dá sa otvoriť a zatvoriť. Zatvorenie nemá zmazať konverzáciu ani rozpísanú správu.
+### Reviews and ratings
 
-Pri otvorení pobočky alebo postupu sa tento kontext pridá k pôvodnému problému. Používateľ má vedieť pokračovať v uloženej konverzácii aj neskôr. Konkrétne súkromné chaty sa neposkytujú zástupcom inštitúcií; na kontrolu sa odovzdávajú relevantné podnety a návrhy informácií.
+Institution ratings and procedure ratings are separate. A user shares an experience with a procedure, and others can vote it up or down. Reputation comes from votes; contribution and comment counts are separate activity measures.
 
-### Recenzie a hodnotenie
+Feedback also gives the institution's representative material to review and improve.
 
-Hodnotenie inštitúcie a hodnotenie postupu sú oddelené. Používateľ odošle skúsenosť s postupom a ostatní ju môžu hodnotiť kladne alebo záporne. Reputácia používateľa vychádza z hlasov; počet príspevkov a komentárov je samostatná metrika aktivity.
+### Profile
 
-Recenzia sama osebe nenahrádza potvrdený zdroj. Spätná väzba slúži aj ako podklad na kontrolu zástupcom inštitúcie.
+The profile contains account information, reputation, and activity. Personal-data fields are `PLACEHOLDER` items in the current scope. Automatic form filling is deferred.
 
-### Profil
+## Guide for REPRESENTATIVE
 
-Profil obsahuje účet, reputáciu a aktivitu. Osobné údaje sú v aktuálnom rozsahu iba položky označené `PLACEHOLDER`. Automatické dopĺňanie formulárov je odložené.
+The proposed entry point is `/representative`. The following are functional sections or tabs; separate subsection URLs have not been agreed.
 
-## Sprievodca pre REPRESENTATIVE
+### Sources
 
-Navrhnutý vstup je `/representative`. Nasledujúce položky sú funkčné sekcie alebo záložky; samostatné URL pre ne zatiaľ nie sú dohodnuté.
+The representative adds URLs and documents for the assigned institution. The model uses them to draft a branch profile, contact details, opening hours, FAQ, and common procedures.
 
-### Zdroje
+### GrillMe — Review drafts
 
-Zástupca pridá URL a dokumenty patriace k pridelenej inštitúcii. Model z nich pripraví profil pobočky, kontakty, otváracie hodiny, FAQ a časté postupy.
+The platform presents short review questions and drafts. The representative confirms, corrects, or rejects them. The system records who approved information and when.
 
-### GrillMe – kontrola návrhov
+The content preparation flow is:
 
-Platforma predloží krátke kontrolné otázky a návrhy. Zástupca ich schváli, opraví alebo odmietne. Systém uchová, kto informáciu schválil a kedy.
+`Sources → Model draft → GrillMe → Approval or correction → Publication`
 
-Tok spracovania je:
+Rejected information does not appear as valid guidance. Planned repeat reviews consider new documents, FAQ, and information users could not find. The intended interval is configurable, monthly by default; a complete scheduler and notifications are not required for the current live demonstration.
 
-`Zdroje → návrh modelu → GrillMe → schválenie alebo úprava → publikovanie`
+### Create a procedure
 
-Odmietnuté informácie sa nezobrazujú ako platné odporúčania. Následné pravidelné kontroly majú zohľadňovať nové dokumenty, FAQ a informácie, ktoré používatelia nevedeli nájsť. Plánovaný interval je nastaviteľný, predvolene mesačný.
+The representative names a procedure. The model drafts it from available sources, followed by GrillMe review. The aim is to reduce the need to write the entire procedure manually.
 
-### Vytvorenie postupu
+### Feedback
 
-Zástupca pomenuje postup. Model pripraví návrh z dostupných zdrojov a následne prebehne GrillMe. Cieľom je obmedziť potrebu ručne vypisovať celý postup.
+The representative reviews experiences, reports, and suggested corrections within their assigned scope, then corrects, confirms, or removes information as appropriate.
 
-### Spätná väzba
+## Guide for ADMIN
 
-Zástupca vyhodnocuje recenzie, hlásenia a návrhy opráv vo svojej doméne. Podľa výsledku upraví informáciu, potvrdí ju alebo ju vyradí.
+The proposed entry point is `/admin`. ADMIN manages the platform and can also review content.
 
-## Sprievodca pre ADMIN – pôvodný overseer
+ADMIN can:
 
-Navrhnutý vstup je `/admin`. ADMIN spravuje platformu a zároveň môže kontrolovať obsah.
+- Add institutions and their branches.
+- Create or assign a REPRESENTATIVE account.
+- Approve an institution's representation.
+- Manage accounts and institutions.
+- Review and correct information and procedures.
+- Handle moderation and reports within their permissions.
 
-Má vedieť:
+Subsection URLs have not been agreed.
 
-- pridať inštitúciu a jej pobočky;
-- vytvoriť alebo priradiť účet REPRESENTATIVE;
-- schváliť zastupovanie inštitúcie;
-- spravovať účty a inštitúcie;
-- overovať a opravovať informácie a postupy;
-- riešiť moderovanie a hlásenia podľa pridelených oprávnení.
+## MVP scope
 
-Konkrétne URL podsekcií ešte nie sú dohodnuté. Táto časť nesie rolu ADMIN; názov overseer sa ďalej nepoužíva ako samostatný aktér.
+The MVP includes chat, institution recommendations, source processing including internet sources, generated profiles and procedures, GrillMe, reviews, and ratings. ADMIN can add an institution and its representative and can also review information. See [MVP scope and technical decisions](specifications/decisions.md).
 
-## Rozsah MVP a ukážky
+## Planned live demonstrations
 
-MVP má obsahovať chat, odporúčanie inštitúcií, prácu so zdrojmi vrátane internetu, generovanie profilu a postupov, GrillMe, recenzie a hodnotenie. ADMIN musí vedieť pridať inštitúciu a jej zástupcu a tiež overovať informácie.
+These demonstrations will be presented to the product owner. Their complete user flows must be implemented and work in the system for the presentation. They are required MVP outcomes, not static mockups or a narrated walkthrough of missing functionality. This requirement does not mean they are already implemented.
 
-Plánované živé ukážky:
+### After secondary school
 
-1. Situácia po strednej škole: postup pri evidencii na úrade práce a súvisiace povinnosti.
-2. Situácia po bakalárskom štúdiu: odlišný postup pri pokračovaní a nepokračovaní v štúdiu vrátane úradu práce a poistenia.
+Demonstrate guidance for a person finishing secondary school who needs information about registering with the employment office and related responsibilities.
 
-Tieto scenáre slúžia na prezentáciu a overenie toku aplikácie; nemusia byť samostatnými tlačidlami na úvodnej stránke.
+The working flow includes describing the situation, answering relevant follow-up questions, receiving institution or branch recommendations and practical steps, viewing supporting information and dates, using a checklist, continuing the conversation in context, and submitting a review and rating.
 
-## Aktuálne implementované backendové endpointy
+### After a bachelor's degree
 
-| Metóda | Endpoint | Význam |
-| --- | --- | --- |
-| GET | `/api/status` | Vracia názov aplikácie a stav `UP`. |
-| GET | `/actuator/health` | Technická kontrola zdravia backendu. |
+Demonstrate two distinct paths:
 
-Implementáciu a konfiguráciu nájdeš v [StatusController.java](src/main/java/tuke/sk/clearify/StatusController.java) a [application.properties](src/main/resources/application.properties).
+1. The person continues studying.
+2. The person does not continue studying.
 
-### Lokálne adresy pri predvolenom Docker Compose nastavení
+The application must take the answers and relevant circumstances into account and provide the appropriate guidance across institutions, including the employment office and health insurer where applicable, with connected steps and a checklist. The two paths must not produce the same generic procedure.
 
-| Adresa | Význam |
-| --- | --- |
-| [http://localhost:8080](http://localhost:8080) | Frontend aplikácie. |
-| [http://localhost:8080/api/status](http://localhost:8080/api/status) | Kontrola backendu cez frontendový proxy server. |
-| [http://localhost:8081/api/status](http://localhost:8081/api/status) | Priamy prístup na stav backendu. |
-| [http://localhost:8081/actuator/health](http://localhost:8081/actuator/health) | Priama technická kontrola backendu. |
+Specific obligations, deadlines, and eligibility claims must come from applicable sources and the relevant review process rather than being invented for the demonstration.
 
-Porty sa dajú zmeniť konfiguráciou. Pri samostatnom spustení backendu je predvolený port 8080; vyššie uvedené mapovanie platí pre Docker Compose. Pokyny na spustenie sú v [setup.md](setup.md).
+These scenarios exercise the application flow; they do not require separate buttons on the initial page.
 
-### API, ktoré ešte nie sú implementované
+## Currently implemented backend endpoints
 
-Aktuálny checkout nemá obchodné endpointy pre prihlásenie, chaty, vyhľadávanie, inštitúcie, zdroje, GrillMe, recenzie ani hlasovanie. Ich URL a dátové kontrakty treba dohodnúť s backendom.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/status` | Returns the application name and status `UP`. |
+| GET | `/actuator/health` | Technical backend health check. |
 
-Frontendové cesty uvedené v tomto dokumente nie sú backendové endpointy. Dokument im nepriraďuje vymyslené API kontrakty.
+See [StatusController.java](src/main/java/tuke/sk/clearify/backend/StatusController.java) and [application.properties](src/main/resources/application.properties) for implementation and configuration. Startup instructions are in [getting started](documentation/getting-started.md).
+
+### APIs not yet implemented
+
+The current project has no product endpoints for sign-in, conversations, search, institutions, sources, GrillMe, reviews, or voting. Their URLs and data contracts must be agreed with the backend implementation.
+
+The frontend paths in this guide are not backend endpoints and do not define API contracts.
