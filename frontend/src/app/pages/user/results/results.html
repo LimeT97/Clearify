@@ -10,7 +10,17 @@
         </h1>
       </div>
     </div>
-    @if(c.scenario==='bachelor'&&c.continuing===null){
+    @if(c.ai){
+    <div class="paper">
+      <h2>Odpoveď na tvoju otázku</h2>
+      @for(message of c.messages;track message.id){
+        @if(message.role==='assistant' && message.text){<p class="preserve-lines">{{message.text}}</p>}
+      }
+      @if(store.chatBusy()[c.id]){<p role="status">Pripravujem odpoveď…</p>}
+      @if(store.chatErrors()[c.id]){<p role="alert">{{store.chatErrors()[c.id]}}</p>}
+      <button class="button" type="button" (click)="store.chatOpen.set(true)">Pokračovať v chate</button>
+    </div>
+    }@else if(c.scenario==='bachelor'&&c.continuing===null){
     <div class="empty-card">
       <h2>Najprv jedna otázka</h2>
       <button class="button" type="button" (click)="store.chatOpen.set(true)">Otvoriť chat</button>

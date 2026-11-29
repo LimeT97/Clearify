@@ -21,23 +21,3 @@
     "strictTemplates": true
   }
 }
-{
-  "compilerOptions": {
-    "strict": true,
-    "experimentalDecorators": true,
-    "module": "preserve",
-    "moduleResolution": "bundler",
-    "target": "ES2022",
-    "lib": ["ES2022", "dom"],
-    "skipLibCheck": true,
-    "isolatedModules": true,
-    "importHelpers": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true
-  },
-  "angularCompilerOptions": {
-    "strictInjectionParameters": true,
-    "strictInputAccessModifiers": true,
-    "strictTemplates": true
-  }
-}

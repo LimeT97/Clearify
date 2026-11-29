@@ -70,7 +70,8 @@
     <article class="message-row" [class.mine]="message.role==='user'">
       <div class="bubble">
         <span class="message-author">{{message.role==='user'?'Ty':'Clearify'}}</span>
-        <p>{{message.role==="assistant"?(message.text|displayText):message.text}}</p>
+        <p>{{message.text || (store.chatBusy()[c.id] ? 'Pripravujem odpoveď…' : 'Odpoveď nie je dostupná.')}}</p>
+        @if(message.failed && message.text){<small>Odpoveď nie je dokončená.</small>}
       </div>
     </article>
     }} @else{
@@ -91,6 +92,10 @@
     ><button type="button" (click)="choose(false)">Nepokračujem</button>
   </div>
   }
+  @if(chat();as c){
+    @if(store.chatErrors()[c.id]){<p class="chat-error" role="alert">{{store.chatErrors()[c.id]}}</p>}
+    @if(store.chatBusy()[c.id]){<button class="text-link chat-stop" type="button" (click)="store.stopChat(c.id)">Zastaviť odpoveď</button>}
+  }
   <form class="composer" (ngSubmit)="send()">
     <label class="sr-only" for="chat-message">Napíš správu</label
     ><textarea
@@ -106,7 +111,7 @@
     ><button
       class="send-button"
       type="submit"
-      [disabled]="!draft.trim()"
+      [disabled]="!draft.trim() || store.chatBusy()[chat()?.id || '']"
       aria-label="Odoslať správu"
       title="Odoslať správu"
     >

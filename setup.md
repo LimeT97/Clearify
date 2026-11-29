@@ -232,3 +232,13 @@ complete production-style local stack. Stop direct runs with Ctrl+C.
   and built images should contain configuration templates rather than real keys.
 - Start with frontend and backend only — the repository does not yet identify a
   database or external API provider to configure.
+
+
+## AI chat
+
+The floating chat can use an OpenAI-compatible streaming model through the Spring backend.
+See [ai-integration.md](ai-integration.md) for server-only credentials, local development,
+the SSE contract, limitations and tests. Set `CLEARIFY_AI_BASE_URL`, `CLEARIFY_AI_API_KEY`
+and `CLEARIFY_AI_MODEL` in the local `.env` for Docker Compose. No key is needed to
+start the app, but the AI endpoint returns 503 until these values are configured.
+Database and web retrieval are not connected in this increment.
