@@ -1,5 +1,32 @@
 services:
+  database:
+    image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    environment:
+      POSTGRES_DB: clearify
+      POSTGRES_USER: ${CLEARIFY_DATABASE_USER:-clearify}
+      POSTGRES_PASSWORD: ${CLEARIFY_DATABASE_PASSWORD:?Set CLEARIFY_DATABASE_PASSWORD in your local .env}
+    volumes:
+      - clearify_database:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${DATABASE_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  tika:
+    image: apache/tika:4.2.0@sha256:0f0fbd7f053a2a9941b816ce6d6974493f5527f40c4d3491f9c2cecec30e612c
+    mem_limit: 1g
+    volumes:
+      - ./docker/tika-config.json:/tika-config.json:ro
+    command: ["-c", "/tika-config.json"]
+
   backend:
+    depends_on:
+      tika:
+        condition: service_started
+      database:
+        condition: service_healthy
     build:
       context: .
       dockerfile: Dockerfile
@@ -7,6 +34,21 @@ services:
       APP_NAME: ${APP_NAME:-Clearify}
       EXTERNAL_API_KEY: ${EXTERNAL_API_KEY:-}
       SERVER_PORT: "8080"
+      CLEARIFY_AUTH_SECURE_COOKIE: ${CLEARIFY_AUTH_SECURE_COOKIE:-false}
+      CLEARIFY_BOOTSTRAP_ADMIN_EMAIL: ${CLEARIFY_BOOTSTRAP_ADMIN_EMAIL:-}
+      CLEARIFY_BOOTSTRAP_ADMIN_PASSWORD: ${CLEARIFY_BOOTSTRAP_ADMIN_PASSWORD:-}
+      CLEARIFY_BOOTSTRAP_USER_EMAIL: ${CLEARIFY_BOOTSTRAP_USER_EMAIL:-}
+      CLEARIFY_BOOTSTRAP_USER_PASSWORD: ${CLEARIFY_BOOTSTRAP_USER_PASSWORD:-}
+      CLEARIFY_DATABASE_ENABLED: "true"
+      CLEARIFY_DATABASE_URL: jdbc:postgresql://database:5432/clearify
+      CLEARIFY_DATABASE_USER: ${CLEARIFY_DATABASE_USER:-clearify}
+      CLEARIFY_DATABASE_PASSWORD: ${CLEARIFY_DATABASE_PASSWORD:?Set CLEARIFY_DATABASE_PASSWORD in your local .env}
+
+      CLEARIFY_TIKA_BASE_URL: http://tika:9998
+      CLEARIFY_TIKA_TIMEOUT_SECONDS: ${CLEARIFY_TIKA_TIMEOUT_SECONDS:-20}
+      CLEARIFY_FIRECRAWL_BASE_URL: ${CLEARIFY_FIRECRAWL_BASE_URL:-https://api.firecrawl.dev/v2}
+      CLEARIFY_FIRECRAWL_API_KEY: ${CLEARIFY_FIRECRAWL_API_KEY:-}
+      CLEARIFY_FIRECRAWL_TIMEOUT_SECONDS: ${CLEARIFY_FIRECRAWL_TIMEOUT_SECONDS:-30}
       CLEARIFY_AI_BASE_URL: ${CLEARIFY_AI_BASE_URL:-}
       CLEARIFY_AI_API_KEY: ${CLEARIFY_AI_API_KEY:-}
       CLEARIFY_AI_MODEL: ${CLEARIFY_AI_MODEL:-}
@@ -16,6 +58,9 @@ services:
       - "127.0.0.1:${BACKEND_PORT:-8081}:8080"
 
   frontend:
+    volumes:
+      - ./docker/serve-frontend.sh:/etc/clearify/serve-frontend.sh:ro
+    command: ["/bin/sh", "/etc/clearify/serve-frontend.sh"]
     build:
       context: ./src/main/java/tuke/sk/clearify/frontend
       dockerfile: Dockerfile
@@ -24,3 +69,6 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  clearify_database:

@@ -129,3 +129,5 @@
 .selected-procedure{outline:2px solid var(--primary-deep);outline-offset:2px}.branch-facts app-provenance{grid-column:1/-1}.branch-facts>div{display:block}
 
 .back-link{display:block;width:fit-content}.branch-facts small{overflow-wrap:anywhere}
+
+.university-procedure-index .paper{margin:0;padding:22px 26px}.university-procedure-index h2{font-size:20px;margin:0}

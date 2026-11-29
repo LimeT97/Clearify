@@ -1,10 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap');
+@font-face{font-family:'Crostan';src:url('/graphics/Crostan-Light.ttf') format('truetype');font-weight:300;font-style:normal;font-display:swap;}
+@font-face{font-family:'Crostan';src:url('/graphics/Crostan-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'Crostan';src:url('/graphics/Crostan-Medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap;}
+@font-face{font-family:'Crostan';src:url('/graphics/Crostan-SemiBold.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap;}
+@font-face{font-family:'Crostan';src:url('/graphics/Crostan-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap;}
+@font-face{font-family:'Kompas Diacritics';src:url('/forms/Barlow-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
+
 :root {
-  --canvas: #f5f5f5;
-  --surface: #f5f5f5;
-  --panel: #f5f5f5;
-  --chrome: #b8a779;
-  --text: #292b25;
+  --canvas: #faf7f2;
+  --surface: #faf7f2;
+  --panel: #faf7f2;
+  --chrome: #234a6b;
+  --text: #34424c;
   --offices: #a4dce6;
   --hospitals: #74e36d;
   --services: #ffde65;
@@ -20,7 +26,7 @@ body {
   padding: 0;
   background: var(--surface);
   color: var(--text);
-  font-family: 'Barlow', sans-serif;
+  font-family: 'Crostan', 'Kompas Diacritics', sans-serif;
   font-size: 22px;
 }
 button,
@@ -58,7 +64,7 @@ h3,
 .profile-link,
 .category-tabs,
 .badge {
-  font-family: 'Barlow', sans-serif;
+  font-family: 'Crostan', 'Kompas Diacritics', sans-serif;
   font-weight: 400;
 }
 h1 {
@@ -274,7 +280,7 @@ h2 {
 input,
 select,
 textarea {
-  font-family: 'Barlow', sans-serif;
+  font-family: 'Crostan', 'Kompas Diacritics', sans-serif;
   font-weight: 400;
 }
 input:not([type='checkbox']):not([type='file']),
@@ -688,14 +694,14 @@ app-role-layout main > :not(router-outlet) {
 @media (min-width: 901px) {
 }
 
-/* Barlow and warm Clearify palette */
+/* Kompas brand palette – graphics/image.png */
 :root {
-  --primary: #b8a779;
-  --primary-soft: #eee8d9;
-  --primary-deep: #8a7644;
-  --ink: #292b25;
-  --muted: #626151;
-  --border: #dcd5c5;
+  --primary: #234a6b;
+  --primary-soft: #f1e5d8;
+  --primary-deep: #234a6b;
+  --ink: #34424c;
+  --muted: #596772;
+  --border: #ded4c8;
   --shadow: 0 8px 26px rgb(65 53 25 / 8%);
   --radius: 10px;
 }
@@ -740,7 +746,7 @@ h3 {
 }
 .button {
   background: var(--ink);
-  color: #f5f5f5;
+  color: #faf7f2;
   border: 1px solid var(--ink);
   border-radius: 7px;
   font-size: 15px;
@@ -751,7 +757,7 @@ h3 {
     transform 0.15s;
 }
 .button:hover {
-  background: #424438;
+  background: #18364f;
 }
 .button.secondary {
   color: var(--ink);
@@ -764,7 +770,7 @@ h3 {
 .button.danger {
   background: #84483f;
   border-color: #84483f;
-  color: #f5f5f5;
+  color: #faf7f2;
 }
 button:disabled {
   opacity: 0.5;
@@ -787,7 +793,7 @@ input[type='checkbox'] {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #79796e;
+  color: #6a7379;
   opacity: 1;
 }
 .badge {
@@ -1058,4 +1064,72 @@ textarea::placeholder {
 }
 .institution-card .badge {
   color: var(--institution-ink, var(--ink));
+}
+
+/* Brand roles: blue actions; clay accents; sand highlights; warm space; slate text. */
+:root{--compass-blue:#234a6b;--clay:#925d42;--sand:#f1e5d8;--warm-white:#faf7f2;--slate:#34424c;--chrome:var(--compass-blue);--canvas:var(--warm-white);--surface:var(--warm-white);--panel:var(--warm-white)}
+button,input,select,textarea{font-family:inherit}
+a{color:var(--compass-blue);text-underline-offset:3px}
+.button{background:var(--compass-blue);border-color:var(--compass-blue);color:var(--warm-white)}
+.button.secondary{color:var(--compass-blue);border-color:var(--compass-blue)}
+.button.secondary:hover{background:var(--sand)}
+.eyebrow{color:var(--clay)}
+.detail-tabs button.selected{background:var(--sand);border-bottom-color:var(--compass-blue)}
+.card-action{color:var(--compass-blue)}
+.catalog-filters a.selected{background:var(--sand);color:var(--compass-blue);border-color:var(--compass-blue)}
+::selection{background:var(--sand);color:var(--slate)}
+
+/* Complete brand application: graphics/image.png. */
+:root {
+  --offices: var(--sand); --hospitals: var(--sand); --services: var(--sand);
+  --schools: var(--sand); --companies: var(--sand); --foreigners: var(--sand);
+  --radius: 10px;
+}
+body { font-size: 18px; line-height: 1.6; }
+button, input, select, textarea { font: inherit; }
+img { max-width: 100%; }
+.content-page { width: 100%; max-width: 1440px; margin-inline: auto; padding: 48px clamp(20px, 5vw, 80px) 64px; }
+h1 { max-width: 26ch; margin-bottom: 24px; }
+h2, h3 { line-height: 1.35; }
+.eyebrow { font-size: 14px; color: var(--clay); }
+.button { min-height: 44px; font-size: 16px; font-weight: 600; background: var(--compass-blue); color: var(--warm-white); border-color: var(--compass-blue); }
+.button:hover { background: #193951; border-color: #193951; }
+.button.secondary:hover { background: var(--sand); color: var(--compass-blue); }
+input:not([type='checkbox']):not([type='file']), select, textarea { font-size: 16px; min-height: 44px; background: var(--warm-white); border-color: #b7aca0; }
+textarea { line-height: 1.6; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--compass-blue); outline-offset: 3px; }
+.small-note, .muted-note, .provenance { font-size: 14px; line-height: 1.6; }
+.badge { background: var(--sand); color: var(--slate); font-size: 13px; }
+.institution-card .badge { background: var(--sand); color: var(--slate); }
+.institution-card { background: var(--warm-white); border: 1px solid var(--border); padding: 26px; }
+.institution-card:hover { background: var(--sand); border-color: var(--clay); transform: none; }
+.institution-card .card-action { color: var(--compass-blue); font-size: 16px; text-decoration: underline; }
+.paper, .procedure-card, .profile-fields { background: var(--warm-white); box-shadow: none; }
+.checklist, .review-card, .empty-card, .filter-bar { background: var(--sand); }
+.filter-bar label { font-size: 14px; }
+.step-link { background: var(--sand); border-left-color: var(--compass-blue); }
+.step-link > span:first-child { background: var(--compass-blue); color: var(--warm-white); }
+.step-link h3 { color: var(--compass-blue); }
+.detail-tabs button { min-height: 44px; font-size: 16px; }
+.detail-tabs button.selected { background: var(--sand); color: var(--compass-blue); border-bottom-color: var(--compass-blue); }
+.vote.selected { background: var(--compass-blue); color: var(--warm-white); }
+.text-link, .back-link { color: var(--compass-blue); text-underline-offset: 4px; }
+.role-link, .demo-chip, .internal-state { font-size: 14px; }
+app-access-page .access label { display: grid; gap: 8px; text-align: left; }
+app-access-page .access select { width: 100%; }
+app-ask-page .ask { max-width: 960px; }
+app-ask-page .ask textarea { padding: 20px; border-color: #b7aca0; background: var(--warm-white); }
+app-ask-page .ask form { gap: 20px; }
+@media (max-width: 760px) {
+  .content-page { padding: 32px 20px 48px; }
+  .row.between { flex-wrap: wrap; }
+  .filter-bar { align-items: stretch; }
+  .filter-bar label { flex: 1 1 180px; min-width: 0; }
+  .detail-tabs { max-width: 100%; }
+  .step-link { flex-wrap: wrap; }
+  .management-grid, .profile-fields, .contact-grid { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: clamp(27px, 7vw, 34px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }

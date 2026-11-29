@@ -55,8 +55,13 @@ remains tracked as the template.
 | `CLEARIFY_AI_TIMEOUT_SECONDS` | `45` | Overall AI deadline, bounded to 2–90 seconds. |
 | `CLEARIFY_AI_MAX_TOKENS` | `700` | Output token budget, bounded to 64–1500. |
 
-No API key or database is required to start the application. AI chat requires the provider settings below; the exact provider and model remain to be confirmed. Database selection remains open. `schema.sql` is currently an empty
-placeholder; no database service or driver is configured.
+Compose requires a nonempty `CLEARIFY_DATABASE_PASSWORD` and starts PostgreSQL, Tika, backend,
+and frontend. AI credentials are optional at startup and required for AI responses.
+PostgreSQL + Spring JDBC + Flyway is the approved persistence stack. Versioned migrations
+in `src/main/resources/db/migration/` replace the empty `schema.sql` placeholder.
+Persistence covers accounts, sessions, organizations, assignments, source revisions, upload
+interpretations and exact upload-review decisions. Reusable knowledge/procedures, sourced chat
+retrieval/history and feedback persistence remain pending. See [Sources API](./sources-api.md).
 
 Place real integration keys only in `.env`, for example:
 
@@ -87,8 +92,9 @@ docker compose up --build --wait
 
 This builds the backend using the Maven Wrapper and runs its verification phase,
 installs frontend dependencies using `npm ci` and the committed lockfile, builds
-Angular, and starts both containers. Compose waits for backend health before
-starting the frontend. The command returns after both health checks pass.
+Angular, and starts the database, backend, and frontend containers. Compose waits for PostgreSQL health
+before starting the backend; the backend applies Flyway migrations before readiness.
+The frontend starts after backend health. The command returns after health checks pass.
 
 With the default ports:
 
@@ -97,7 +103,7 @@ With the default ports:
 - Direct backend status: <http://localhost:8081/api/status>
 - Backend health: <http://localhost:8081/actuator/health>
 
-The status endpoint should report `UP`. Open <http://localhost:8080/user/ask> for the floating AI chat when provider credentials are configured. Backend authentication and the complete MVP workflows remain unfinished. Nginx serves Angular and forwards `/api/` to `backend:8080` on
+The status endpoint should report `UP`. Open <http://localhost:8080/user/ask> for the floating AI chat when provider credentials are configured. Backend authentication is implemented; the unchanged frontend login is not connected to it. The complete MVP workflows remain unfinished. Nginx serves Angular and forwards `/api/` to `backend:8080` on
 the Compose network. No browser-side API key or CORS configuration is required.
 
 Useful commands:
@@ -143,7 +149,7 @@ unchanged.
 | TypeScript | `~5.9.3` in `src/main/java/tuke/sk/clearify/frontend/package.json`; exact resolution is in the lockfile. |
 | Frontend transitive dependencies | Exact resolutions and integrity hashes in `src/main/java/tuke/sk/clearify/frontend/package-lock.json`. |
 | Nginx | Manifest digest pinned in `src/main/java/tuke/sk/clearify/frontend/Dockerfile`; the digest fixes the image even if its tag changes. |
-| Additional services/plugins | TODO: select integrations before adding their configuration and pinned versions. |
+| PostgreSQL / Tika | PostgreSQL 18.7 and Apache Tika 4.2.0 images pinned by digest in `compose.yaml`. |
 
 Commit Dockerfiles, Compose configuration, Maven configuration, and
 `package-lock.json` together with application changes. Use `npm ci` to reproduce
@@ -306,7 +312,102 @@ plus incomplete-output isolation and mobile overflow. It uses Playwright with he
 (or Chromium elsewhere) and a simulated SSE provider; no real key is required. On systems without a
 browser, run `npx playwright install chromium`. Choose an installed channel with `CLEARIFY_BROWSER_CHANNEL`.
 
-The frontend Docker build now copies public assets as well as application source. Database and
-real retrieval remain disabled. No secrets are changed by this cleanup.
+The frontend Docker build copies public assets as well as application source. Compose enables
+PostgreSQL-backed identity, organization and source-ingestion APIs. Chat retrieval remains unconnected.
+The frontend is unchanged and its role/content state remains local. The backend does not trust it
+as authentication or import it automatically into the database.
 
 The complete frontend verification command is `npm run verify` (tests + production build + browser flow).
+
+## PostgreSQL and backend accounts
+
+Add these settings to your existing ignored `.env`; do not overwrite it:
+
+| Variable | Meaning |
+|---|---|
+| `DATABASE_PORT` | Host-only PostgreSQL port, default `5432`. |
+| `CLEARIFY_DATABASE_USER` | Database role, default `clearify`; initialized with the volume. |
+| `CLEARIFY_DATABASE_PASSWORD` | Required nonempty database password. No shared real value is committed. |
+| `CLEARIFY_BOOTSTRAP_ADMIN_EMAIL`, `CLEARIFY_BOOTSTRAP_ADMIN_PASSWORD` | Optional initial ADMIN; supply both or leave both empty. |
+| `CLEARIFY_BOOTSTRAP_USER_EMAIL`, `CLEARIFY_BOOTSTRAP_USER_PASSWORD` | Optional initial USER; supply both or leave both empty. |
+| `CLEARIFY_AUTH_SECURE_COOKIE` | Default `false` for localhost HTTP; set `true` for HTTPS. Session lifetime is fixed at 12 hours. |
+
+`clearify_database` is the named Compose volume mounted at `/var/lib/postgresql` for
+PostgreSQL 18. `docker compose down` preserves it. Changing initialization credentials in
+`.env` does not reset an already initialized PostgreSQL role. Bootstrap account settings
+create missing accounts; they never replace an existing password or silently change its role.
+Do not remove the volume to apply a code migration. Flyway applies committed migrations
+at backend startup and validates their checksums; add new migrations instead of editing
+ones already applied to a retained database.
+
+For a direct Java run, explicitly set `CLEARIFY_DATABASE_ENABLED=true`,
+`CLEARIFY_DATABASE_URL=jdbc:postgresql://localhost:5432/clearify`,
+`CLEARIFY_DATABASE_USER`, and `CLEARIFY_DATABASE_PASSWORD` in that process environment.
+Direct Java runs do not load root `.env`. Database-disabled isolated runs preserve the
+existing public chat tests and have no authentication/organizational API controllers.
+
+### Verify against real PostgreSQL
+
+From the root in PowerShell with Docker running and Java 25 available:
+
+```powershell
+.\scripts\Test-Database.ps1
+```
+
+The script runs Maven Wrapper `verify` against a disposable PostgreSQL 18 container and
+an isolated `clearify_test` database, using a random password and ephemeral localhost port.
+It does not read `.env`, attach the application volume, or stop application containers.
+It removes its own container and restores process environment variables afterward.
+Without `CLEARIFY_DATABASE_TEST_URL`, ordinary Maven runs skip PostgreSQL-only tests;
+their skipped status is not a successful database verification.
+
+The first connected increment passed 45 backend tests (including real migrations, sign-in,
+current-role checks, fixed expiry, onboarding, account reuse, assignment scope, retries,
+atomic batches, simultaneous edits, HTTP delegation, and account-after-write-failure recovery).
+The existing 40 frontend tests, production build, and simulated guest browser flow also passed.
+An isolated three-container Compose startup and bootstrap login through Nginx also passed.
+These historical first-increment results do not verify the full sourced-guidance MVP or a live model/Firecrawl request. Current source-increment verification is recorded in the latest changelog entry.
+
+Implemented backend contracts and examples are in [backend-api.md](./backend-api.md).
+
+## Tika, Firecrawl and source upload review
+
+Compose runs the pinned Apache Tika 4.2.0 server on its private network, with OCR
+disabled and no published host port. Its replaceable document-extraction adapter accepts
+TXT, DOCX and text-layer PDF. Scans, old DOC, empty or oversized extracted text produce
+explicit limitations. A failed extraction or model call does not complete an upload.
+
+Add these variables to your existing `.env` without overwriting other settings:
+
+| Variable | Default / purpose |
+|---|---|
+| `CLEARIFY_FIRECRAWL_API_KEY` | Empty; required for Firecrawl search, scrape and manual browser sessions. |
+| `CLEARIFY_FIRECRAWL_BASE_URL` | `https://api.firecrawl.dev/v2`; backend-only provider endpoint. |
+| `CLEARIFY_FIRECRAWL_TIMEOUT_SECONDS` | `30`, bounded to 2–45 seconds per request. |
+| `CLEARIFY_TIKA_TIMEOUT_SECONDS` | `20`, bounded to 2–45 seconds. |
+| `CLEARIFY_TIKA_BASE_URL` | Direct Java runs only; Compose supplies `http://tika:9998`. |
+
+The existing `CLEARIFY_AI_*` settings also drive upload interpretations. They share the
+four-call model capacity with chat. `AI_NOT_CONFIGURED` leaves the staged upload private;
+after configuring the backend, retry its prepare endpoint. No real credentials are
+needed for contract tests. Production Firecrawl and human login still require live validation.
+
+Recreate the stack with `docker compose up --build --wait` after configuration changes.
+If Windows reserves port 5432, use `DATABASE_PORT=55432` in `.env`; the internal PostgreSQL
+port stays 5432. Do not delete the database volume to resolve a host-port collision.
+
+```powershell
+.\scripts\Test-Database.ps1
+.\scripts\Test-Documents.ps1
+```
+
+The first runner verifies PostgreSQL and local HTTP provider contracts; real Tika tests
+are skipped there. The second starts a disposable pinned Tika container and verifies
+all five real TXT/DOCX/PDF/limit cases. Both restore their environment and remove only
+their own containers. See [Sources API](./sources-api.md) for the review and privacy contract.
+
+## Hackathon presentation flows
+
+The two approved local school-leaving flows, their exact prompts, profile autofill and
+verification commands are described in [presentation instructions](./presentation-scenarios.md).
+They work without model calls; ordinary questions still use the existing AI chat.

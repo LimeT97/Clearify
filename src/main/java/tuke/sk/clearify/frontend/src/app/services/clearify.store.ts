@@ -6,6 +6,7 @@ import { FeedbackService } from './feedback.service';
 import { Decision, Role, Conversation } from './mvp.models';
 import { ReviewPatch } from './contracts';
 import { publishedBranch } from './content-policy';
+import { PRESENTATION_PROFILE, PreparationData } from './presentation-scenarios';
 @Injectable({ providedIn: 'root' })
 export class ClearifyStore {
   private readonly repo = new LocalRepository();
@@ -14,6 +15,15 @@ export class ClearifyStore {
   readonly feedback = new FeedbackService(this.repo);
   readonly state = this.repo.state;
   readonly account = computed(() => this.state().account);
+  readonly presentationProfile = computed(() => this.state().presentationProfiles?.[this.account().id] ?? PRESENTATION_PROFILE);
+  savePresentationProfile(value: PreparationData) {
+    this.repo.commit({...this.state(),presentationProfiles:{...this.state().presentationProfiles,[this.account().id]:{...value}}});
+  }
+  savePresentationForm(chatId: string, entryId: string, value: PreparationData) {
+    if(!this.conversation(chatId)?.presentation)return;
+    this.repo.commit({...this.state(),conversations:this.state().conversations.map(chat=>chat.id===chatId?
+      {...chat,presentationForms:{...chat.presentationForms,[entryId]:{...value}}}:chat)});
+  }
   readonly storageError = this.repo.storageError;
   readonly chatOpen = this.chat.open;
   readonly chatBusy = this.chat.busy;

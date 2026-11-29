@@ -1,3 +1,4 @@
+import type { PresentationState, PreparationData } from './presentation-scenarios';
 export type Role = 'USER' | 'REPRESENTATIVE' | 'ADMIN' | 'GUEST';
 export type Decision = 'pending' | 'approved' | 'rejected';
 export interface Account {
@@ -78,6 +79,8 @@ export interface Message {
   text: string;
 }
 export interface Conversation {
+  presentation?: PresentationState;
+  presentationForms?: Record<string, PreparationData>;
   ai?: boolean;
   procedureId?: string;
   importantDetails?: string;
@@ -103,6 +106,7 @@ export interface Review {
   handled?: boolean;
 }
 export interface DemoState {
+  presentationProfiles?: Record<string, PreparationData>;
   version: 1;
   catalogVersion?: number;
   account: Account;

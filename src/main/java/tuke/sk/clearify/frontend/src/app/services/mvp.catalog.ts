@@ -1,4 +1,5 @@
 import { DemoState, Institution, Source, Fact } from './mvp.models';
+import { institutionContactText } from './institution-contacts';
 
 export const CATALOG_REVISION = 2;
 export const CATALOG_CHECKED_AT = '2026-11-28';
@@ -9,7 +10,7 @@ const entries = [
     branch: 'Pracovisko pre Košice I–IV · Popradská',
     category: 'Úrady',
     address: 'Popradská 74, Košice',
-    contact: 'Kontakty podľa agendy na oficiálnom webe',
+    contact: institutionContactText('work'),
     sourceUrl:
       'https://www.upsvr.gov.sk/ke/sprostredkovanie-prace/pracovisko-oso.html?page_id=531657',
   },
@@ -91,7 +92,7 @@ const entries = [
     branch: 'Hlavný areál · Letná',
     category: 'Školy',
     address: 'Letná 9, Košice',
-    contact: 'Kontakty podľa pracoviska v telefónnom zozname TUKE',
+    contact: institutionContactText('university'),
     sourceUrl: 'https://zoznam.tuke.sk/vratnice.php',
   },
   {

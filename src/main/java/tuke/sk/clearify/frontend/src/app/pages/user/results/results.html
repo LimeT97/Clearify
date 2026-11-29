@@ -1,5 +1,14 @@
 <section class="content-page">
  @if(chat;as c){<span class="eyebrow">TVOJ ĎALŠÍ KROK</span><h1>{{c.title}}</h1>
+ @if(c.presentation){
+   @if(c.presentation.phase==='clarify'){<article class="paper"><h2>Upresni svoju situáciu</h2><p>{{current?.text}}</p><a class="button" routerLink="/user/ask" [queryParams]="{chat:c.id}">Odpovedať</a></article>}
+   @else{<p>{{c.presentation.kind==='secondary'?'Vyber pracovisko podľa trvalého alebo obvyklého pobytu.':('Škola: '+c.presentation.school+(c.presentation.faculty?' · '+c.presentation.faculty:'')+' · '+(c.presentation.continuing?'Pokračujem v štúdiu':'Nepokračujem v štúdiu'))}}</p>
+   <div class="institution-grid">@for(entry of entries;track entry.id){
+     <a class="institution-card" [appInstitutionTheme]="entry.category" [routerLink]="['/user/place',entry.id]" [queryParams]="{chat:c.id}">
+       <span class="badge">{{entry.category}}</span><h2>{{entry.name}}</h2><p>{{entry.summary}}</p><span class="card-action">Postup, dokumenty a formulár →</span>
+     </a>
+   }</div>}
+ }@else{
  <div class="filter-bar"><label>Vzdialenosť <select disabled aria-label="Zoradenie podľa vzdialenosti"><option>Výpočet sa pripravuje</option></select></label>
  <label><input type="checkbox" disabled /> Iba otvorené · údaje zatiaľ nie sú zapojené</label></div>
  @if(current;as result){<article class="paper"><h2>Aktuálna odpoveď</h2><span class="badge">Neoverené</span>
@@ -9,6 +18,7 @@
  @if(pending.text){<p class="small-note">Tento výstup nie je dokončený.</p><p class="preserve-lines">{{pending.text}}</p>}
  @if(pending.error){<p role="alert">{{pending.error}}</p><button class="button secondary" (click)="store.chat.retry(c.id)">Skúsiť znova</button>}
  </article>}}
+ }
  <div class="row wrap"><button class="button" (click)="store.chatOpen.set(true)">Pokračovať v chate</button><a routerLink="/user/info" [queryParams]="{chat:c.id}">Prezrieť inštitúcie</a></div>
  }@else{<h1>Konverzácia nie je dostupná</h1><a routerLink="/user/ask">Začať novú konverzáciu</a>}
 </section>

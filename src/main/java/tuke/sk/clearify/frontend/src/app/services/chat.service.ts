@@ -4,6 +4,7 @@ import { Conversation, Message } from './mvp.models';
 import { uid } from './local.repository';
 import { published } from './content-policy';
 import { streamChat } from './chat.client';
+import { PresentationState, presentationReply, clarifySecondary, SECONDARY_QUESTION } from './presentation-scenarios';
 export class ChatService {
   readonly open = signal(false);
   readonly busy = signal<Record<string, boolean>>({});
@@ -20,6 +21,15 @@ export class ChatService {
     this.send(chat.id, text, placeId, procedureId);
     return chat.id;
   }
+  createPresentation(text: string, state: PresentationState) {
+    const chat: Conversation = {id:uid(),accountId:this.repo.state().account.id,title:text,
+      presentation:state,updatedAt:new Date().toISOString(),messages:[
+        {id:uid(),role:'user',text,status:'completed'},
+        {id:uid(),role:'assistant',text:state.phase==='clarify'?SECONDARY_QUESTION:'Pripravil som inštitúcie a kroky podľa tvojich odpovedí.',status:'completed'},
+      ]};
+    this.repo.commit({...this.repo.state(),conversations:[chat,...this.repo.state().conversations]});
+    return chat.id;
+  }
   private update(id: string, transform: (chat: Conversation) => Conversation) {
     this.repo.commit({ ...this.repo.state(), conversations: this.repo.state().conversations.map((chat) => chat.id === id ? transform(chat) : chat) });
   }
@@ -28,6 +38,15 @@ export class ChatService {
     const chat = this.conversation(id);
     if (!chat || !text.trim() || this.busy()[id]) return;
     if (text.trim().length > 4000) { this.errors.update((errors) => ({ ...errors, [id]: 'Správa môže mať najviac 4000 znakov.' })); return; }
+    if(chat.presentation) {
+      const reply=chat.presentation.kind==='secondary'&&chat.presentation.phase==='clarify'
+        ?clarifySecondary(chat.presentation,text):presentationReply(chat.presentation,text,placeId??chat.placeId);
+      this.update(id,current=>({...current,presentation:reply.state,placeId:placeId??current.placeId,
+        updatedAt:new Date().toISOString(),messages:[...current.messages,
+          ...(retry?[]:[{id:uid(),role:'user' as const,text:text.trim(),status:'completed' as const}]),
+          {id:uid(),role:'assistant',text:reply.text,status:'completed'}]}));
+      return;
+    }
     const branchId = placeId ?? chat.placeId;
     const candidate = procedureId ?? (branchId === chat.placeId ? chat.procedureId : undefined);
     const procedure = this.repo.state().procedures.find((item) => item.id === candidate && item.institutionId === branchId && published(item));

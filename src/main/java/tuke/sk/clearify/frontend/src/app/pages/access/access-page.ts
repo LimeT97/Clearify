@@ -5,7 +5,7 @@ import { Brand } from '../../components/brand/brand';
 import { ClearifyStore } from '../../services/clearify.store';
 import { Role } from '../../services/mvp.models';
 @Component({selector:'app-access-page',imports:[FormsModule,Brand],template:`
- <section class="content-page access"><app-brand [large]="true" /><h1>Vitaj v Clearify</h1>
+ <section class="content-page access"><app-brand [large]="true" /><h1>Vitaj v Kompase</h1>
  <p>Nájdi ďalší krok pre svoju situáciu.</p>
  <div class="stack"><button class="button" (click)="enter('GUEST')">Pokračovať ako hosť</button>
  <button class="button secondary" (click)="enter('USER')">Používateľ</button>

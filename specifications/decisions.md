@@ -90,12 +90,20 @@ Exact dependencies and versions belong in the build configuration and lockfile. 
 - **Reuse existing frontend design and components — Build on the completed design work.** Check the supplied components and design before adding or changing UI structure. An empty placeholder does not establish a completed implementation.
 - **Keep the solution modular — Allow additional categories and life situations without rewriting unrelated functionality.** Domain boundaries will be defined during domain analysis.
 
-## Technical choices to complete
+## Approved technical choices — 2026-11-29
 
 | Area | Decision |
 |---|---|
-| Database and persistence | TODO |
-| AI integration | TODO |
-| Source retrieval and document processing | TODO |
-| API contracts | TODO |
-| Authentication | TODO |
+| Database and persistence | PostgreSQL + Spring JDBC + Flyway. Translate the approved domain database designs into versioned SQL migrations; preserve their ownership, constraints, history, and transaction requirements. |
+| AI integration | Reuse the server-only hackathon model API configured by `CLEARIFY_AI_*`, including `CLEARIFY_AI_MODEL`, for chat, interpretations, profiles, procedures, and GrillMe. Generation never creates approval or source evidence by itself. |
+| Source retrieval and document processing | Firecrawl for internet search and web capture. Apache Tika for document text/metadata extraction behind a replaceable adapter. Accept TXT, DOCX, and PDF with a text layer; legacy DOC, scans, and OCR are outside this increment and return an explicit limitation. Authenticated sources remain required in the MVP, using manual representative-controlled sign-in. |
+| API contracts | REST under `/api`, JSON requests/responses, and SSE for streaming chat. Return explicit conflicts for stale submitted revisions. Derive endpoint contracts and permissions from the approved processes. |
+| Authentication | Server-side opaque sessions in an HttpOnly cookie, fixed 12-hour lifetime without sliding extension, and immediate termination on sign-out. Normalize email lookup by trimming surrounding whitespace and lowercasing. The authorized creator enters the initial representative password. |
+
+### Implementation boundaries
+
+- **Keep document extraction replaceable — Apache Tika is an infrastructure adapter, not the AI model.** Domain services consume an extraction interface and receive real extracted content/metadata or an explicit limitation. Swapping the parser must not change source admission, provenance, or GrillMe rules.
+- **Keep web retrieval separate from model generation — Firecrawl supplies captured evidence rather than model-memory claims.** Login credentials stay in the representative-controlled authentication boundary and never become model input, source data, or diagnostic payloads. Source availability and internal/public disclosure still follow Sources.
+- **Create or reuse the main representative — ADMIN can register a new REPRESENTATIVE or assign an existing eligible REPRESENTATIVE during institution onboarding.** Preserve the existing Account identity and credentials when reusing it; do not elevate an unrelated USER or ADMIN account. Branch delegation also reuses eligible representatives under IB-R20. Provisioning retries retain the same Account reference.
+- **Set initial credentials through the authorized creator — Keep local MVP provisioning usable without an activation-email subsystem.** ADMIN supplies a new main representative's initial password; the institution's main representative supplies a new branch representative's initial password. Existing accounts retain their credentials. Password values are excluded from operation fingerprints and outward responses; only credential verifiers are persisted.
+- **Preserve the completed frontend — This backend implementation does not change frontend files.** Verify new backend behavior through public APIs and integration scenarios. The existing local frontend flows do not by themselves establish backend authentication or persistence.

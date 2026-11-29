@@ -357,3 +357,25 @@ svg {
 
 .chat-error { margin: 0; padding: 10px 16px; color: #8a2929; font-size: 14px; }
 .chat-stop { margin: 8px 16px; align-self: flex-start; font-size: 14px; }
+
+.chat-launcher{background:var(--compass-blue);color:var(--warm-white)}
+.chat-header{background:var(--slate);color:var(--warm-white)}
+.chat-header .text-link,.chat-header .icon-button{color:var(--warm-white)}
+.chat-header .text-link{text-decoration:underline}
+.bubble{background:var(--sand)}.mine .bubble{background:var(--compass-blue);color:var(--warm-white)}.mine .message-author{color:var(--warm-white)}
+.send-button{background:var(--compass-blue);color:var(--warm-white)}
+.chat-brand-icon{width:30px;height:30px;flex-shrink:0}
+
+.chat-window { background: var(--warm-white); }
+.chat-heading span, .conversation-context span, .message-author, .chat-footnote, .history-item small { font-size: 13px; }
+.conversation-context strong, .quick-replies button, .history-item span, .history-title button { font-size: 14px; }
+.bubble p, .composer textarea { font-size: 16px; }
+.quick-replies button, .icon-button, .send-button { min-height: 44px; }
+.icon-button { min-width: 34px; }
+.chat-header { padding: 14px; }
+.chat-avatar { background: var(--sand); color: var(--slate); }
+.chat-header :focus-visible { outline-color: var(--sand); }
+.send-button:hover { background: #193951; }
+.chat-hint { font-size: 14px; background: var(--sand); }
+.chat-heading { overflow-wrap: anywhere; }
+@media(max-width: 480px) { .chat-window { height: min(640px, calc(100dvh - 108px)); } .chat-heading span { font-size: 12px; } .chat-hint { max-width: calc(100vw - 108px); } }

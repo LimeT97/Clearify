@@ -1,3 +1,4 @@
+@if(presentationEntry;as entry){<app-presentation-detail [entry]="entry" [chatId]="chat!.id" />}@else{
 <section class="workspace-content" [appInstitutionTheme]="place?.category||''">
  @if(place;as branch){<a class="back-link" [routerLink]="chat?'/user/results':'/user/info'" [queryParams]="chat?{chat:chat.id}:{}">Späť na {{chat?'výsledky':'inštitúcie'}}</a>
  <span class="badge">{{branch.category}}</span><h1>{{branch.name}}</h1><p>{{branch.branch}}</p>
@@ -5,18 +6,23 @@
  <div class="institution-layout"><nav class="detail-tabs" aria-label="Obsah pobočky">
  <button [class.selected]="tab==='procedures'" (click)="tab='procedures'">Postupy a checklisty</button><button [class.selected]="tab==='faq'" (click)="tab='faq'">Informácie a FAQ</button><button [class.selected]="tab==='reviews'" (click)="tab='reviews'">Hodnotenie inštitúcie</button></nav>
  <div class="institution-main">
- @if(tab==='procedures'){@for(procedure of procedures;track procedure.id){<article class="procedure-card" [class.selected-procedure]="selected?.id===procedure.id" [id]="procedure.id">
+ @if(tab==='procedures'){
+ @if(showUniversityIndex){<div class="stack university-procedure-index" aria-label="Zoznam postupov TUKE">
+ @for(title of universityProcedureTitles;track title){<article class="paper"><h2>{{title}}</h2></article>}
+ </div>}@else{@for(procedure of procedures;track procedure.id){<article class="procedure-card" [class.selected-procedure]="selected?.id===procedure.id" [id]="procedure.id">
  @if(selected?.id===procedure.id){<span class="eyebrow">VYBRANÝ POSTUP</span>}<h2>{{procedure.title}}</h2><button class="text-link" (click)="select(procedure.id);store.chatOpen.set(true)">Riešiť tento postup</button><p>{{procedure.summary}}</p>@if(procedure.summarySourceId;as sourceId){@if(source(sourceId)?.url;as url){<p class="small-note">Zdroj stručného popisu: <a [href]="url" target="_blank" rel="noopener noreferrer">{{source(sourceId)?.name}}</a></p>}}
  <ol class="procedure-steps">@for(step of procedure.steps;track $index){<li>{{step}}</li>}</ol>
  <details class="checklist"><summary>Čo je dobré priniesť</summary><ul>@for(item of procedure.checklistItems||[];track $index){<li>{{item.text}}<small> · @for(id of item.sourceIds;track id){ {{sourceName(id)}} }</small></li>}</ul></details>
  <app-provenance [item]="procedure" kind="procedure" /><app-feedback-panel subjectType="procedure" [subjectId]="procedure.id" /></article>
- }@empty{<div class="empty-card"><p>Pre túto pobočku zatiaľ nie je publikovaný postup.</p></div>}}
+ }@empty{<div class="empty-card"><p>Pre túto pobočku zatiaľ nie je publikovaný postup.</p></div>}}}
  @if(tab==='faq'){@for(fact of facts;track fact.id){<article class="paper"><h2>{{fact.title}}</h2><p class="preserve-lines">{{fact.text}}</p><app-provenance [item]="fact" /></article>}@empty{<p>Informácie čakajú na doplnenie.</p>}}
  @if(tab==='reviews'){<app-feedback-panel subjectType="institution" [subjectId]="branch.id" />}</div>
  <aside class="paper branch-info"><h2>Informácie o pobočke</h2><dl class="branch-facts">
  <div><dt>Adresa</dt><dd>{{branch.address}}</dd>@if(branch.addressFact){<app-provenance [item]="branch.addressFact" />}</div>
- <div><dt>Kontakt</dt><dd>{{branch.contact}}</dd>@if(branch.contactFact){<app-provenance [item]="branch.contactFact" />}</div>
+ <div><dt>Kontakt</dt><dd class="preserve-lines">{{branch.contact}}</dd>@if(branch.contactFact){<app-provenance [item]="branch.contactFact" />}</div>
  <div><dt>Otvorenie</dt><dd>{{branch.openingText||'Spoľahlivé údaje o otvorení zatiaľ nie sú dostupné.'}}</dd>@if(branch.openingFact){<app-provenance [item]="branch.openingFact" />}</div>
  </dl></aside></div>
  }@else{<h1>Pobočka sa nenašla</h1><a routerLink="/user/info">Zoznam inštitúcií</a>}
 </section>
+
+}

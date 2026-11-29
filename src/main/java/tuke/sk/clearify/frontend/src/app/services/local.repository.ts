@@ -3,6 +3,7 @@ import { DemoState, Fact, Procedure } from './mvp.models';
 import { seedState } from './mvp.seed';
 import { migrateCatalog } from './mvp.catalog';
 import { Repository } from './contracts';
+import { restoreInstitutionContacts } from './institution-contacts';
 const KEY = 'clearify.frontend-demo.v1';
 export const uid = () => crypto.randomUUID();
 export function normalizeState(input: DemoState): DemoState {
@@ -11,6 +12,7 @@ export function normalizeState(input: DemoState): DemoState {
   state.reports ??= [];
   state.organizations ??= [];
   state.branches ??= [];
+  restoreInstitutionContacts(state);
   for (const place of state.institutions) {
     let org = state.organizations.find((item) => item.name === place.name);
     if (!org) { org = { id: 'organization-' + place.id, name: place.name, category: place.category }; state.organizations.push(org); }

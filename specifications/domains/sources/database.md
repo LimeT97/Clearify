@@ -9,7 +9,7 @@
 ## Scope and conventions
 
 - Store source identity/applicability/visibility/availability, original captured revisions, extracted results, retrieval outcomes, and durable handoff of source changes. Do not store passwords, cookies, tokens, authentication sessions, login-page secrets, or credential-bearing URLs as source data or diagnostic errors.
-- Identifiers, references, timestamps, and counters are logical types. No database product, SQL representation, browser session store, parser, or external storage provider is chosen here.
+- Identifiers, references, timestamps, and counters are logical types. PostgreSQL, Spring JDBC, and Flyway are selected in the approved technical decisions. Apache Tika supplies document extraction through a replaceable adapter and Firecrawl supplies web search/capture. Physical schema details, browser-session isolation, and original-material storage remain implementation responsibilities.
 - Institution, Branch, and Account references are external. Reuse [IB-05](../institutions-and-branches/processes.md#ib-05--obtain-institution-and-branch-records), the [Institution/Branch model](../institutions-and-branches/model.md#class-diagram), and [institution/branch storage](../institutions-and-branches/database.md#table-definitions); do not create local organization or assignment tables.
 - Supplied sources require an existing institution. A branch-specific source also requires a branch belonging to that institution. Discovered material can remain unscoped; retrieval does not register organizations. Unscoped authenticated material cannot be exposed or captured through an unrelated representative's session: institutional authorization must first be resolved.
 - Institution-wide availability is derived from source scope plus actual branch membership, not separate copied source rows. Local assignments do not grant institution-wide edit/remove authority.
@@ -190,7 +190,7 @@ CAPTURED requires a source and same-source revision. Non-capture outcomes do not
 | `processed_at` | Actual processing-result time. | Required; not verification. |
 | `safe_failure_code` | Controlled explanation of a processing limitation. | Required for LIMITATION; no credentials or fabricated extraction. |
 
-Multiple outcomes can reference one revision, preserving failures and later successful processing. The consuming-domain contract must select a usable successful result for the exact revision rather than treating the latest failed attempt as invented content. Original visual viewing does not depend on extraction succeeding. File formats, parser versioning, and partial-extraction policy remain open; a partial/empty extraction is not silently declared a full successful result.
+Multiple outcomes can reference one revision, preserving failures and later successful processing. The consuming-domain contract must select a usable successful result for the exact revision rather than treating the latest failed attempt as invented content. Original visual viewing does not depend on extraction succeeding. Supported document inputs are TXT, DOCX, and PDF with a text layer, extracted through a replaceable Apache Tika adapter. Legacy DOC, scans, and OCR are outside this increment. Parser versioning and partial-extraction policy remain implementation details; a partial/empty extraction is not silently declared a full successful result.
 
 ### source_change
 

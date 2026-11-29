@@ -27,11 +27,11 @@ These describe the intended product, not completed functionality.
 
 | Area | Verified position |
 |---|---|
-| Application | Clearify routes and named pages are connected in one frontend. Chat persists partial output, validates procedure context, separates the latest complete result and reports interruptions. Published branch data and revision-bound content reviews are implemented locally. Full retrieval and production identity remain unfinished. |
+| Application | Clearify routes and named pages are connected in one frontend. Chat persists partial output, validates procedure context, separates the latest complete result and reports interruptions. Published branch data and revision-bound content reviews are implemented locally. Backend identity and source ingestion are implemented; frontend API wiring and full guidance retrieval remain unfinished. |
 | Startup | Docker Compose builds and runs frontend and backend containers locally, using pinned runtime images and Maven Wrapper configuration. See [getting started](./getting-started.md) for prerequisites, environment variables, startup/shutdown, local development, and troubleshooting. |
 | Source layout | Frontend and backend folders are under `src/main/java/tuke/sk/clearify/`. |
 | Verification | Current repair checks and their results are recorded in the latest changelog entry. Earlier AI results remain historical and are not substituted for current verification. |
-| Integrations | A configurable, server-only AI Chat Completions adapter is implemented. Live provider compatibility and latency remain unverified. Database retrieval, document ingestion, web search, and generated institution cards are not implemented. |
+| Integrations | A configurable, server-only AI Chat Completions adapter is implemented. Live provider compatibility and latency remain unverified. Tika document ingestion, Firecrawl search/capture and exact upload confirmation are implemented through backend APIs. Live provider latency, generated institution profiles and chat retrieval remain unverified or unfinished. |
 | Documentation | Project documentation is being established. Principles, standards, workflows, and the MVP and technical decision record are populated. |
 | Domain specifications | Seven domains are mapped. Situation Guidance has approved [processes](../specifications/domains/situation-guidance/processes.md), [class/sequence diagrams](../specifications/domains/situation-guidance/model.md), and a [logical database design](../specifications/domains/situation-guidance/database.md), with eight reviewed diagrams and 29 checked scenarios. Institutions and Branches is done for its approved specification scope, with five approved [processes](../specifications/domains/institutions-and-branches/processes.md), a [class/sequence model](../specifications/domains/institutions-and-branches/model.md), and a [four-table logical design](../specifications/domains/institutions-and-branches/database.md), with seven reviewed diagrams and 31 checked scenarios. Sources is done for its approved specification scope, with five processes, 27 rules, 38 scenarios, a class/sequence model, and five-table logical storage. All nine diagrams, the immediate-GrillMe upload gate, and approved replacement/cross-domain changes were reviewed. Knowledge and Procedures has four approved detailed processes, 28 rules, and 32 scenarios; three class views, four sequences, and nine-table logical storage are approved; all ten diagrams and the consistency review passed, and the approved specification scope is complete; Information Review has two approved MVP processes. Its model, two sequences, and three-table logical design are approved. Consumer cross-references are complete. Information Review is done for the approved MVP specification scope. Identity and Access and Feedback and Reputation each have two approved minimum MVP processes. Both models, four sequences, and seven logical tables are approved and checked. Consumer cross-references are complete. Identity and Access and Feedback and Reputation are done for their approved minimum MVP scope. Concrete external contracts remain open. |
 
@@ -40,7 +40,7 @@ These describe the intended product, not completed functionality.
 - **Use Docker Compose for shared local startup — Teammates can share runtime and dependency versions without installing language toolchains locally.** The default application port is 8080 and direct backend port is 8081, both bound to localhost. Nginx serves Angular and forwards API calls to the backend.
 - **Pin runtime images and use the committed dependency lockfile — Keep teammate builds reproducible.** The [shared versions table](./getting-started.md#shared-versions) records current configuration and the Angular baseline discrepancy; no dependency versions are changed by this consolidation.
 - **Keep credentials in local `.env` and pass them only at runtime — Shared source and built images must not contain real keys.** `.env.example` documents the settings, and AI credentials are supplied only to the backend.
-- **Run frontend and backend only — Database integration remains unconfigured, and the AI provider and exact model still need confirmation.** The application can start without AI credentials, but chat returns 503 until they are supplied.
+- **Run the four-service Compose stack — PostgreSQL and Tika are configured; live AI/Firecrawl credentials remain local settings.** The application can start without AI credentials, but chat returns 503 until they are supplied.
 
 ## AI chat behavior and boundaries
 
@@ -51,7 +51,7 @@ The chat uses `POST /api/chat/stream`; see [getting started](./getting-started.m
 - Default output budget 700 tokens; configurable between 64 and 1500.
 - Cancellation aborts the browser request. Server disconnect callbacks close the upstream response; an absolute deadline also bounds remaining work. UI minimization does not cancel generation.
 - First content token and total time are recorded in backend logs and the frontend store. Provider reasoning time counts toward first-token latency.
-- Chat history remains in existing browser local storage; no database or authentication is added.
+- Chat history remains in existing browser local storage; backend identity exists but account-owned chat storage is not connected.
 - No current web facts are claimed: the system prompt explicitly states that retrieval is unavailable.
 - This is a local hackathon integration. Existing frontend role switching is not backend authentication; do not expose the paid endpoint publicly without server-side access control and per-user limits.
 
@@ -63,41 +63,42 @@ Confirm provider compatibility and measure a real request with a locally configu
 
 - **Specify dependencies before dependent core flows — Establish identities, representative assignments, and source contracts before the flows that use them.** The agreed order is Identity and Access → Institutions and Branches → Sources → Knowledge and Procedures → Information Review (GrillMe) → Feedback and Reputation.
 - **Keep general Situation Guidance work in its existing chat — Coordinate its ongoing work separately.** This chat applies the explicitly approved cross-domain references and last-resort contact clarification.
-- **Completed domain — Institutions and Branches.** Its approved processes, class/sequence diagrams, logical database design, 31 scenarios, and cross-domain corrections are done for specification scope. Implementation, Identity and Access integration, and physical enforcement remain pending.
-- **Completed domain — Sources.** [SRC-01 through SRC-05](../specifications/domains/sources/processes.md), [class/sequence model](../specifications/domains/sources/model.md), and [five-table logical storage](../specifications/domains/sources/database.md) are done for approved specification scope. Nine diagrams and 38 scenarios were reviewed. Initial and replacement files are staged for immediate GrillMe; only matching accepted interpretation completes an upload. Unconfirmed files are unavailable for ordinary content use or public viewing. Replacement uploads retain Source identity and previous accepted revisions; internal information can inform public guidance while originals/precise citations remain restricted and attribution shows the name marked "internal file". Source/revision references and public history rendering are reconciled with Situation Guidance; institution scope reuses IB-05. Physical implementation, browser/session isolation, parsing, and external owner integrations remain pending.
+- **Completed domain — Institutions and Branches.** Its approved processes, class/sequence diagrams, logical database design, 31 scenarios, and cross-domain corrections are done for specification scope. Backend identity integration, persistence and scope enforcement are implemented; frontend wiring remains pending.
+- **Completed domain — Sources.** [SRC-01 through SRC-05](../specifications/domains/sources/processes.md), [class/sequence model](../specifications/domains/sources/model.md), and [five-table logical storage](../specifications/domains/sources/database.md) are done for approved specification scope. Nine diagrams and 38 scenarios were reviewed. Initial and replacement files are staged for immediate GrillMe; only matching accepted interpretation completes an upload. Unconfirmed files are unavailable for ordinary content use or public viewing. Replacement uploads retain Source identity and previous accepted revisions; internal information can inform public guidance while originals/precise citations remain restricted and attribution shows the name marked "internal file". Source/revision references and public history rendering are reconciled with Situation Guidance; institution scope reuses IB-05. Source persistence, isolated manual sessions, parsing and upload-review handoffs are implemented. Reusable content consumers, live provider validation and full guidance integration remain pending.
 - **Completed domain — Knowledge and Procedures.** All four [KP-01 through KP-04 detailed processes](../specifications/domains/knowledge-and-procedures/processes.md#mvp-processes) are approved, with 28 rules and 32 scenarios. Three class views, four sequences, and nine-table logical storage are approved. All ten diagrams and the 32-scenario consistency review passed. Cross-references with Sources, Institutions and Branches, and Situation Guidance are complete. Monthly initial ADMIN-configured expiry marks information not currently verified while retaining its actual last verification date/history and keeping it visible in current guidance and history. Representative authoring remains institution-scoped; Situation Guidance retains its approved situation-specific assembly and private user context.
 - **Completed domain — Information Review (GrillMe).** The [MVP processes](../specifications/domains/information-review/processes.md) cover immediate clarification and confirmation of staged-file interpretations and review of reusable claims and procedures. Admin manages the default and optional institution overrides. The settings UI, feedback-driven review queue, scheduler, and reminders are deferred.
 - **Approve each domain's process proposal before detailing it — Keep scope and ownership explicit.** Continue through the approvals in [Specify one MVP domain](../rules/workflows.md#specify-one-mvp-domain).
 
+## Approved presentation exception — 2026-11-29
+
+Two deterministic frontend paths now support the presentation without provider calls:
+secondary school → clarification → office cards → form, and bachelor's problem →
+school/continuation dialog → TUKE/VšZP → form. Fictional profile autofill and editable
+drafts persist locally. Real official PDF download/printing and verified presentation
+contacts are now implemented; see [PDF export](./pdf-forms.md). The frontend freeze is lifted for this approved increment;
+backend API wiring remains separate. See [how to present and edit templates](./presentation-scenarios.md).
+
+The institution directory now supports direct all-institution browsing, all category links,
+selected filters and mobile navigation. Verified contacts are shared with normal details;
+exact old saved placeholders are repaired without resetting chats or edited content.
+
+Bachelor's clarification now includes faculty and carries it through to results and
+PDF autofill. TUKE catalog browsing presents multiple title-only procedure placeholders;
+the presentation scenario retains its complete detail and export.
+
 ## Open work
 
-- Connect real sourced guidance and model-generated profile/procedure drafts. Local institution details, review revisions, checklists and feedback are implemented; they are not a database-backed service.
-- Agree database technology and physical persistence. Situation Guidance has a logical schema; the other domains' storage designs remain pending.
-- Confirm the AI provider, exact model, protocol compatibility, and budget; validate a real request and measure latency. The streaming adapter is implemented.
-- Agree internet search, scraping, document processing, and supported source formats.
-- Agree the remaining API contracts between frontend and backend; the AI stream contract is documented in [getting started](./getting-started.md#endpoint).
-- Agree authentication technology and external sign-in integrations.
-- Specify authentication. Guest guidance is allowed; account-linked conversations are private and retained until their owner deletes them. Detailed guidance and history processes are being specified.
-- Implement the approved account-owned chat storage, retention, and deletion behavior, and agree external-model data handling. The current AI increment uses browser local storage without backend authentication or database persistence.
-- Agree scheduling and notification mechanisms if required by the approved scope.
-- Keep Angular 21 as the current implementation baseline — it matches the manifest and lockfile; the historical Angular 22.3.0 scaffold baseline is superseded for this cleanup.
-- Information items now display verification state, verification date, verifier and source publication date when known. Freshness thresholds remain undecided.
-- Specify the five remaining domains and reconcile their contracts with Situation Guidance and Institutions and Branches, including account identity/provisioning, institution/branch references and membership, content/review revisions, source dates, and review-change consistency. Keep the approved cross-domain references and last-resort contact rule consistent as owner specifications are completed.
-- Verify the complete demonstration scenarios once implemented.
+- Connect approved knowledge/profile/procedure generation and claim-level review (IR-02).
+- Connect sourced Situation Guidance retrieval and private account-owned chat history/deletion.
+- Implement feedback persistence and its review handoffs.
+- Validate the configured live model, Firecrawl and manual authenticated capture with real credentials; measure latency.
+- Wire backend APIs into the frontend in a separately authorized change. The approved presentation scenarios currently use local data.
+- Add later scheduler/settings/reminder features only within the approved scope.
 
-See the getting-started guide for setup and the changelog for changes and verification details.
+## Implemented source increment — 2026-11-29
 
-
-## Approved implementation corrections — 2026-11-29
-
-- Keep one frontend and named Clearify pages — remove the duplicated tree and obsolete numbered screens.
-- Keep partial messages and complete recommendations separately — refresh or a failed follow-up must not erase previous guidance or pass partial text off as complete.
-- Retain complete user circumstances and selected procedure context — never silently substitute a prefix of the original question for decisive information.
-- Publish contact data from reviewed information — rejection must affect every consumer.
-- Bind approvals to content revisions and sources — content edits invalidate old approval; changes and decisions commit together locally.
-- Show Overené/Neoverené with verification date, reviewer and actual source publication date — this newer user decision supersedes the old preference against binary verification labels. Unknown dates remain unknown.
-- Separate organization/branch assignment scopes and content-specific reports — keep stable account IDs in review history.
-- Leave database, live web retrieval and real profile-generation AI for the next increment — disabled retrieval ports do not fabricate evidence.
-
-`generateProfile` currently prepares source-text review drafts only. No model-generated profile is claimed.
-Legacy clarifications remain untouched; current repairs do not read or alter specifications.
+The backend implements private staging, Tika extraction, model interpretation, corrections,
+exact GrillMe upload confirmation, historical replacements, Firecrawl discovery/refresh,
+short-lived manual authenticated capture and scoped originals. PostgreSQL stores immutable
+revisions, decisions and durable handoff receipts. This does not approve reusable claims
+or generate institution profiles. See [Sources API](./sources-api.md) and the latest changelog.

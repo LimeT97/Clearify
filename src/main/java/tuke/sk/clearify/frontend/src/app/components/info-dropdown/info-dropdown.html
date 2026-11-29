@@ -1,4 +1,4 @@
-<button type="button" class="info-trigger" [attr.aria-expanded]="open()" [attr.aria-controls]="menuId" (click)="open.set(true)" (keydown.arrowdown)="open.set(true); $event.preventDefault()">
+<button type="button" class="info-trigger" [attr.aria-expanded]="open()" [attr.aria-controls]="menuId" (click)="browse()" (keydown.arrowdown)="open.set(true); $event.preventDefault()">
   Nájsť info<span aria-hidden="true">⌄</span>
 </button>
 <div class="category-menu" [id]="menuId" [hidden]="!open()">

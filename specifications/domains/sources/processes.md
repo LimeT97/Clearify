@@ -52,7 +52,7 @@ Non-internal documents are presented for viewing in their original form so users
 
 1. Resolve current Account/role authority and institutional scope through the owning domains.
 2. Select an institution-wide or branch-specific source target and validate actual parent membership.
-3. Receive a URL, PDF, Word document, or TXT file. For custom step/procedure content, show the required TXT/DOCX upload notice rather than a direct custom-content field.
+3. Receive a URL, TXT, DOCX, or PDF with a text layer. Legacy DOC, scanned PDFs, and OCR are outside this increment and produce an explicit limitation. For custom step/procedure content, show the required TXT/DOCX upload notice rather than a direct custom-content field.
 4. For a file, stage the original privately with its origin, institutional scope, and visibility. Temporary receipt/storage is not a completed upload. Process it only to prepare the model's interpretation for immediate GrillMe.
 5. Knowledge and Procedures prepares that interpretation; Information Review conducts immediate GrillMe. The reviewer resolves misunderstandings or contradictions with the model and confirms the clarified interpretation. The resolutions are saved with the exact file revision as scoped context. Unconfirmed material is unavailable for ordinary content use, guidance, or public source viewing. Authorized preparation/review access is the sole pre-completion use.
 6. Complete the upload only after matching acceptance of the current interpretation. Make accepted material available in its institutional/branch scope under normal internal/public restrictions. Institution-wide inheritance starts here, not at file transfer.
@@ -65,7 +65,7 @@ Non-internal documents are presented for viewing in their original form so users
 | SRC-R01 | Source-management permissions are enforced in the backend using current identity and assignments. ADMIN has platform-wide management; the main representative manages institution-wide/all branch sources; a branch representative manages only their assigned branches' sources. | Sources enforces operations using Identity and Access and [IB-05](../institutions-and-branches/processes.md#ib-05--obtain-institution-and-branch-records). |
 | SRC-R02 | Eligible institution-wide sources are automatically available to every branch without repeated manual addition; files first require accepted admission under SRC-R06. A branch assignment does not permit editing/removing inherited institution-wide sources. | Sources owns availability; Institutions and Branches owns membership and authority. |
 | SRC-R03 | Branch representatives may add sources stating their branch's specific policies. Addition alone neither approves claims nor establishes precedence over institution-wide claims. | Sources records applicability; Knowledge and Procedures and Information Review own content applicability and review. |
-| SRC-R04 | Initial supported input categories are links, PDF, Word documents, and TXT. Unsupported or unreadable input must be identified rather than reported as successfully processed. | Sources; exact parsing support and limits require technical design. |
+| SRC-R04 | Initial supported inputs are links, TXT, DOCX, and PDF with a text layer. Legacy DOC, scanned material, and OCR are outside this increment. Unsupported or unreadable input must be identified rather than reported as successfully processed. | Sources; exact parsing support and limits require technical design. |
 | SRC-R05 | Custom steps/procedures are supplied through TXT or DOCX uploads. Notify the representative of this requirement instead of providing a direct custom-content authoring field. Naming a requested procedure is a separate Knowledge and Procedures operation. | Sources follows the [custom-content decision](../../decisions.md#representative-custom-content). |
 | SRC-R06 | Every initial/replacement file is staged for interpretation and immediate GrillMe. Only matching confirmation or corrected-and-accepted interpretation completes the upload; unconfirmed material is unavailable for ordinary use/public viewing. Temporary processing/reviewer access is solely for that review. Upload admission is not blanket approval of unrelated/future claims. Representatives cannot alter/disable ADMIN-controlled GrillMe settings. | Sources enforces admission; Knowledge and Procedures prepares the interpretation; Information Review owns the decision/configuration. |
 
@@ -78,7 +78,7 @@ Non-internal documents are presented for viewing in their original form so users
 ### Open policies and contracts
 
 - Identity/role resolution and representative-controlled browser access require Identity and Access/integration contracts; institutional scope reuses approved IB definitions.
-- Exact Word encodings/extensions, file limits, URL handling, duplicate-source identity, and parsing mechanisms remain to be specified. The generic Word category does not independently approve OCR/scanned-image support.
+- DOCX is the supported Word variant. Apache Tika extracts supported document content behind a replaceable adapter; Firecrawl supplies web search/capture. Legacy DOC, scans, and OCR are excluded. File limits, URL handling, and duplicate-source identity remain implementation details; the format list does not relax admission or disclosure rules.
 - Resolving conflicting branch/institution claims belongs to Knowledge and Procedures and Information Review, not automatic source registration.
 
 ### Scenario walkthroughs
@@ -139,7 +139,7 @@ Non-internal documents are presented for viewing in their original form so users
 
 - Browser/session isolation, how representative action resumes retrieval, cancellation, timeouts, and exact failure representations require integration design.
 - Authenticated capture must exclude credentials and login-page secrets. A technical mechanism must support source-content capture without disclosing authentication material to the model.
-- Search, scraping, and document processing providers are not selected; no autonomous search/refresh schedule or AI tool loop is specified by this process.
+- Firecrawl is selected for internet search/web capture and Apache Tika for document extraction through a replaceable adapter. Authenticated capture with manual representative-controlled sign-in is required in the MVP. No autonomous search/refresh schedule or AI tool loop is specified by this process.
 
 ### Scenario walkthroughs
 
@@ -324,7 +324,7 @@ Non-internal documents are presented for viewing in their original form so users
 ## Approved decisions and open policies
 
 - **Inherit institution-wide sources automatically — Every branch needs the common institutional material without repeated manual addition.** Branch representatives can add sources for branch-specific policies; they cannot manage institution-wide sources through a local assignment.
-- **Accept PDF, Word documents, TXT, and links for the MVP — Limit ingestion to the requested formats.** Exact Word encodings/extensions and technical parsing limits remain implementation/specification details; scanned-image/OCR ingestion is not approved by this format list.
+- **Accept TXT, DOCX, text-layer PDF, and links for the MVP — Limit ingestion to the approved formats.** Apache Tika handles extraction behind a replaceable adapter. Legacy DOC, scans, and OCR remain outside this increment; unsupported or unreadable input returns an explicit limitation.
 - **Use TXT or DOCX uploads for representative custom steps and procedures — Keep custom content in the source-file preparation and review flow.** Notify the representative to upload `.txt` or `.docx` content instead of offering a direct custom-content input field, as recorded in [the approved decision](../../decisions.md#representative-custom-content). This restriction concerns authoring custom step/procedure content; naming a requested procedure is a separate operation owned by Knowledge and Procedures. Uploading a custom policy does not bypass GrillMe.
 - **Flag authenticated sources as internal — Users must not gain access to the original or extracted source through a representative's login.** Only scoped representatives view internal sources. Detailed browser/session isolation and authenticated refresh mechanics remain to be specified; no credentials are handled by the model.
 - **Offer original-document viewing — Users can inspect non-internal material visually.** Viewing is the primary action, rather than downloading; internal material remains subject to representative-only access.

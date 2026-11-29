@@ -47,7 +47,7 @@ Account, authenticated session, role, and external representative assignment.
 
 ### Open policies and contracts
 
-Credential and session storage are implementation choices. Self-registration and account settings are deferred. Google and Facebook sign-in are planned beyond the minimum MVP.
+Use the [approved technical choices](../../decisions.md#approved-technical-choices--2026-11-29): server-side opaque sessions carried by an HttpOnly cookie have a fixed 12-hour lifetime without sliding extension and end immediately on sign-out. Email lookup trims surrounding whitespace and lowercases. Store password verifiers and session verifiers, never raw credentials. Self-registration and account settings are deferred. Google and Facebook sign-in are planned beyond the minimum MVP.
 
 ### Scenario walkthroughs
 
@@ -90,7 +90,7 @@ Account, representative role, external institution operation, and external assig
 
 ### Open policies and contracts
 
-Exact credential activation and existing-account policy for initial institution creation remain open. The minimal flow supports new main representative Accounts and the already approved eligible branch-account reuse.
+ADMIN may create a new REPRESENTATIVE or select an existing eligible REPRESENTATIVE during initial institution creation. A main representative may likewise create or reuse an eligible branch representative under IB-R20. Existing accounts retain their identity and credentials; do not promote unrelated roles. The authorized creator supplies an initial password only for a new account: ADMIN for main onboarding, main representative for branch delegation. Retries resolve the same account through the provisioning correlation and do not reset its password. See [approved technical choices](../../decisions.md#approved-technical-choices--2026-11-29).
 
 ### Scenario walkthroughs
 

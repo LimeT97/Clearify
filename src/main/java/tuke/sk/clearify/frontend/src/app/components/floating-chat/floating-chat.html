@@ -1,6 +1,6 @@
 @if(visible()){@if(store.chatOpen()){
- <section class="chat-window" role="dialog" aria-label="Konverzácia s Clearify" id="clearify-chat-window" (keydown.escape)="close()">
- <header class="chat-header"><div class="chat-heading"><h2>Clearify</h2><span>Poďme nájsť ďalší krok</span></div>
+ <section class="chat-window" role="dialog" aria-label="Konverzácia s Kompasom" id="clearify-chat-window" (keydown.escape)="close()">
+ <header class="chat-header"><img class="chat-brand-icon" src="/graphics/logomark_-_light.svg" alt="" /><div class="chat-heading"><h2>Kompas</h2><span>Poďme nájsť ďalší krok</span></div>
  <button class="text-link" (click)="historyOpen.set(!historyOpen())">História</button><button class="icon-button" (click)="close()" aria-label="Zavrieť chat">×</button></header>
  @if(historyOpen()){
  <section class="chat-history"><button class="text-link" (click)="startNew()">Nový chat</button>@for(c of store.chats();track c.id){<button class="history-item" (click)="resume(c.id)">{{c.title}}</button>}</section>
@@ -9,7 +9,7 @@
  <div #messageList class="messages" role="log" aria-label="Správy konverzácie" aria-live="polite" (scroll)="scrolled()">
  @if(chat();as c){@for(message of c.messages;track message.id){
  @if(message.text || message.status==='pending' || message.error){<article class="message-row" [class.mine]="message.role==='user'"><div class="bubble">
- <span class="message-author">{{message.role==='user'?'Ty':'Clearify'}}</span>
+ <span class="message-author">{{message.role==='user'?'Ty':'Kompas'}}</span>
  @if(message.status==='pending'&&!message.text){<p role="status">Pripravujem odpoveď…</p>}@else if(message.text){<p>{{message.text}}</p>}
  @if(message.failed){<small>Nedokončená odpoveď</small>}
  @if(message.error){<p role="alert">{{message.error}}</p>@if(message===c.messages.at(-1)){<button class="text-link" (click)="store.chat.retry(c.id)">Skúsiť znova</button>}}

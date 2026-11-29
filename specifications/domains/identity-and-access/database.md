@@ -45,7 +45,7 @@ erDiagram
 | role | USER, REPRESENTATIVE, or ADMIN. Resolve the current value on protected requests. |
 | password_verifier | Password hash suitable for authentication. May be absent before activation, in which case email/password sign-in fails. |
 
-Credential creation and activation for newly provisioned representatives remain an implementation contract. Store credential verifiers separately from outward-facing account responses. Google and Facebook sign-in require a later design.
+For a new representative, the authorized creator supplies the initial password under the [approved provisioning policy](../../decisions.md#implementation-boundaries). Persist only its verifier. Reusing an eligible REPRESENTATIVE during initial onboarding or branch delegation preserves the existing identity and password. Never promote a different role through email matching. Store credential verifiers separately from outward-facing account responses. Email lookup trims surrounding whitespace and lowercases. Google and Facebook sign-in require a later design.
 
 ### account_session
 
@@ -55,7 +55,7 @@ Credential creation and activation for newly provisioned representatives remain 
 | account_id | Required reference to the authenticated Account. |
 | session_verifier | Unique server-side verifier for an opaque session credential. |
 | created_at | Actual successful sign-in time. |
-| expires_at | Session expiry after creation. |
+| expires_at | Exactly 12 hours after successful creation; requests do not extend it. |
 | ended_at | Optional actual sign-out or invalidation time. |
 
 Resolve the session and current Account together. A valid session is unexpired and has no end time. Keep raw session credentials out of persisted records and logs.
@@ -86,4 +86,4 @@ A row means Identity resolved the Account. Institutions and Branches records ass
 
 ## Open policies and limitations
 
-Physical credential activation, session duration, and email normalization remain open. Initial onboarding reuse of an existing Account still requires an explicit policy. The approved branch reuse contract applies under IB-R20.
+Session duration, email normalization, initial passwords, and existing-representative reuse are settled in the [approved technical choices](../../decisions.md#approved-technical-choices--2026-11-29). Sign-out immediately ends the server-side session. Raw opaque session credentials travel in an HttpOnly cookie and are not persisted. Concrete password hashing, cookie transport configuration, and coordinated permission enforcement remain implementation responsibilities. Self-registration, external sign-in, and account settings remain deferred.

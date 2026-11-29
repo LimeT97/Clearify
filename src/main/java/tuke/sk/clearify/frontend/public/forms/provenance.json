@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-11-29",
+  "templates": [
+    {
+      "asset": "employment-2026.pdf",
+      "originalAsset": "employment-2026.docx",
+      "source": "https://www.upsvr.gov.sk/buxus/docs/SSZ/OISS/TLACIVA/2026/Ziadost_o_zaradenie_UoZ_od_01.01.2026.docx",
+      "conversion": "Unmodified official DOCX converted to PDF with Microsoft Word; all three pages retained."
+    },
+    {
+      "asset": "vszp-2026.pdf",
+      "source": "https://www.vszp.sk/files/poistenci/tlaciva-poistencov/oznamenie-poistenca/platitela-poistneho/oznamenie-poistencaplatitela-poistne-ho-vyplnitelne_v062026-2-stranove.pdf"
+    },
+    {
+      "asset": "university-II-2024.pdf",
+      "source": "https://www.portalvs.sk/files/portal/12921-prihlaska-vs-ii-stupen-magistersky-inziniersky.pdf",
+      "note": "Official ministry II-degree template 09/2024. PDF preparation does not replace the electronic application required by FEI TUKE."
+    }
+  ],
+  "sha256": {
+    "employment-2026.docx": "942880e071292b8de77ef5f4fc026f40f8e8681923ec2d5609c809ef7c9d7fc1",
+    "employment-2026.pdf": "ec5040674185269f0ccfff7d667c2cf6686b4d4c53d4f634292d50a7e3d391bb",
+    "vszp-2026.pdf": "def93a9062bc791d351353d58687e3ee990762d39ac6cc5356bbf443d705156a",
+    "university-II-2024.pdf": "78058e42428aaf3fec9bf32a1f5be6dad3c339f93ae6aebadd084897a5211472",
+    "Barlow-Regular.ttf": "95aa02c7c43096e0dd44d787ba6216864a67157e402adab59b35572e0c1577ea"
+  }
+}

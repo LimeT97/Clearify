@@ -1,5 +1,7 @@
 import { Component, ElementRef, HostListener, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { categories } from '../../services/directory';
 
 let nextDropdownId = 0;
@@ -24,6 +26,10 @@ export class InfoDropdown {
   categories = categories;
   menuId = 'info-categories-' + nextDropdownId++;
   private element = inject(ElementRef<HTMLElement>);
+  private router=inject(Router);
+  constructor(){this.router.events.pipe(filter(event=>event instanceof NavigationEnd),takeUntilDestroyed()).subscribe(()=>{if(this.compact()||!this.element.nativeElement.matches(':hover'))this.open.set(false);});}
+  browse(){if(this.compact()){this.open.set(true);return;}this.open.set(true);void this.router.navigate(['/user/info']);}
+
 
   onFocusOut(event: FocusEvent) {
     if (!this.element.nativeElement.contains(event.relatedTarget as Node | null)) this.open.set(false);
