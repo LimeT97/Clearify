@@ -1,6 +1,6 @@
 # Institutions and Branches — Processes
 
-**Status:** IB-01 through IB-05, the class model, all five sequences, and the logical database design are approved. Seven diagrams were rendered and reviewed; all 31 scenarios were checked across the three views. Cross-domain reference and contact-ownership corrections are applied and recorded in database.md. External owner contracts remain pending. Not implemented or verified at runtime.
+**Status:** Done — approved specification scope. IB-01 through IB-05, the class model, all five sequences, and the logical database design are approved. Seven diagrams were rendered and reviewed; all 31 scenarios were checked across the three views. Cross-domain reference and contact-ownership corrections are applied and recorded in database.md. Implementation and external integrations remain pending; no runtime verification is established.
 
 [Domain map](../../domain-analysis.md) · [MVP decisions](../../decisions.md) · [Model](./model.md) · [Database](./database.md)
 
@@ -14,14 +14,14 @@ Main representative and branch representative describe assignment responsibiliti
 
 | Dependency | Responsibility outside this domain |
 |---|---|
-| [Identity and Access](../identity-and-access/processes.md) | Account creation, account identity, sign-in, roles, and account access. This domain defines the institutional authority to request representative creation and owns the resulting assignments. The detailed account-creation contract is pending. |
-| [Knowledge and Procedures](../knowledge-and-procedures/processes.md) | Sourced profile information and contacts, opening hours, reusable information, procedures, baseline checklists, and FAQ. Direct organizational edits here cover institution name, branch designation, and location; they do not bypass sourced-content review. |
-| [Sources](../sources/processes.md) | Source management, retrieval and processing, origin, and source dates. Retrieval does not register an institution or branch. |
+| [IA-01](../identity-and-access/processes.md#ia-01--sign-in-and-identify-the-current-account) and [IA-02](../identity-and-access/processes.md#ia-02--provision-a-representative-account) | Account creation, account identity, sign-in, roles, and account access. This domain defines the institutional authority to request representative creation and owns the resulting assignments. Matching retries resolve the same Account through Identity and Access. |
+| [KP-01](../knowledge-and-procedures/model.md#kp-01--interpret-sources-and-prepare-institution-information) and [KP-03](../knowledge-and-procedures/model.md#kp-03--supply-applicable-knowledge) | Sourced profile information and contacts, opening hours, reusable information, procedures, baseline checklists, and FAQ. Direct organizational edits here cover institution name, branch designation, and location; they do not bypass sourced-content review. |
+| [Sources — SRC-01/SRC-03](../sources/processes.md#src-01--add-supplied-urls-and-documents) | Source scope/inheritance, retrieval/processing, visibility, and provenance. Sources reuses IB-05 authority; source addition/retrieval does not register an institution or branch. |
 | [Information Review](../information-review/processes.md) | Content confirmation, correction, rejection, reviewer identity, and review dates. Organizational authority does not itself approve content. |
 | [Situation Guidance](../situation-guidance/processes.md) | Recommendations, personalized guidance, selected institution/branch context, and private conversation history. This domain supplies organizational records and membership information. |
-| [Feedback and Reputation](../feedback-and-reputation/processes.md) | Reviews, ratings, votes, reports, and reputation. |
+| [FR-01](../feedback-and-reputation/processes.md#fr-01--rate-a-target-and-optionally-review-a-procedure) and [FR-02](../feedback-and-reputation/processes.md#fr-02--vote-on-a-review-or-report-content) | Reviews, ratings, votes, reports, and reputation. |
 
-Identity and Access and the other supporting contracts are not yet detailed. Situation Guidance already references institution and branch identities and requires branch-membership validation; concrete identifiers and contracts must be agreed with their owners. This process list does not define API endpoints, account credentials, class structures, or storage tables.
+Use the linked owner specifications for account provisioning, sourced content, and review. Situation Guidance references institution and branch identities and verifies branch membership through IB-05. Physical identifier formats and API endpoints remain implementation decisions.
 
 ## MVP processes
 
@@ -84,7 +84,7 @@ Identity and Access and the other supporting contracts are not yet detailed. Sit
 | IB-01-A01 | ADMIN creates an institution and its main representative successfully. | The institution has exactly one main representative who controls it. No branches are required. |
 | IB-01-A02 | A non-ADMIN attempts initial institution creation. | The operation is rejected and no institution or assignment is created. |
 | IB-01-A03 | Identity and Access fails to create the representative Account. | Registration is not reported as successful; no successfully registered institution is left without its main representative. |
-| IB-01-A04 | Account creation succeeds but establishing the institution or assignment fails. | The operation reports failure; recovery must preserve IB-R04 and avoid duplication on retry. Account cleanup/reuse follows the pending Identity and Access contract. |
+| IB-01-A04 | Account creation succeeds but establishing the institution or assignment fails. | The operation reports failure; recovery must preserve IB-R04 and avoid duplication on retry. [IA-02](../identity-and-access/processes.md#ia-02--provision-a-representative-account) resolves matching retries to the same Account. |
 | IB-01-A05 | The caller retries the same failed creation request. | The retry does not create duplicate institutions or Accounts. |
 
 ## IB-02 — Maintain institution details
@@ -254,7 +254,7 @@ Identity and Access and the other supporting contracts are not yet detailed. Sit
 | IB-04-A05 | The main representative removes the branch's only local representative. | The branch is temporarily unassigned and remains manageable by the main representative. |
 | IB-04-A06 | A branch representative attempts to appoint another representative or assign themselves another branch. | The operation is rejected without changing scope. |
 | IB-04-A07 | Two competing changes attempt to assign different representatives to the same branch. | At most one assignment is current; a conflicting change is reported rather than leaving two representatives. |
-| IB-04-A08 | Account creation fails, or succeeds but the branch assignment fails. | Successful delegation is not reported. Account creation by itself grants no branch access; recovery follows the pending cross-domain contract. |
+| IB-04-A08 | Account creation fails, or succeeds but the branch assignment fails. | Successful delegation is not reported. Account creation by itself grants no branch access; recovery follows [IA-02](../identity-and-access/processes.md#ia-02--provision-a-representative-account). |
 
 ## IB-05 — Obtain institution and branch records
 
@@ -313,7 +313,7 @@ Identity and Access and the other supporting contracts are not yet detailed. Sit
 
 ## Open policies
 
-All five process specifications are approved. Their account, content, and review dependencies remain pending the owning domains' contracts; approval does not claim implemented integrations. Open contracts are recorded under each process.
+All five process specifications and their linked domain contracts are approved. Physical integration choices are recorded under the affected processes.
 
 - **Allow temporarily unassigned branches — The main representative retains control while local responsibility is being assigned or replaced.** Apply IB-R14 and IB-R18.
 - **Reuse existing representative Accounts — A new branch assignment does not require another Account.** Apply IB-R20; matching belongs to Identity and Access.

@@ -62,10 +62,13 @@ its required dependencies.
 3. **Agree on the feature brief in chat.** Include the linked requirements,
    proposed changes, verification scenarios, and open decisions in the plan.
    Check the specifications, the user's prompt, and project rules for each
-   decision. Resolve crucial missing or conflicting details with the user
-   before implementing the affected behavior. Leave unspecified, nonessential
-   details out of the increment. Apply the same rule to gaps discovered during
-   implementation. If a required domain is unfinished, defer the affected work
+   decision. Ask the user for clarification on missing or conflicting details
+   that are crucial to the system before implementing the affected behavior.
+   Leave unspecified details that are not crucial to the system out of the
+   increment and log each gap and the reason for deferring it in the
+   [changelog](../documentation/changelog.md). Apply the same rule to gaps
+   discovered during implementation. If a required domain is unfinished, defer
+   the affected work
    and propose a smaller usable increment based on finished domains when one
    exists. Use
    [Split approved work into verifiable tasks](#split-approved-work-into-verifiable-tasks)
@@ -74,8 +77,9 @@ its required dependencies.
    change back for approval.
 4. **Build and verify the connected outcome.** Use the normal entry point.
    Keep domain rules in the owning backend module, enforce permissions
-   server-side, and show the resulting state and reasons in the UI. Follow
-   [Unit testing](#unit-testing) for new or changed domain rules and regressions.
+   server-side, and show the resulting state and reasons in the UI. Create
+   and run unit tests for new or changed domain rules and regressions using the
+   [Unit testing](#unit-testing) workflow.
    Use acceptance examples to guide verification and
    [match the test level to the risk](#match-the-test-level-to-the-risk) for
    integration, contract, and end-to-end checks. After the tasks come together,

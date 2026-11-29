@@ -1,6 +1,6 @@
 # Institutions and Branches — Model
 
-**Status:** Class model and combined workflow steps 4–6 approved. The class diagram and five sequence diagrams cover IB-01 through IB-05; logical storage is defined in database.md. External Account and role contracts remain pending with Identity and Access.
+**Status:** Done — approved specification scope. The class diagram and five sequence diagrams cover IB-01 through IB-05; logical storage is defined in database.md. Implementation and external Account/role integration remain pending.
 
 **Verification:** The class diagram and all five sequence diagrams were rendered and visually reviewed. Together with the ER view, all seven diagrams and all 31 process scenarios were checked against logical storage, authority scope, retry recovery, and ownership boundaries. Participant labels were wrapped for readability. Rendering tools and previews are in ignored `.cache/`. No runtime implementation or database execution is established by this model.
 
@@ -254,11 +254,11 @@ Public record projections exclude internal operation rows and Account references
 
 | Owning domain | Concepts and contracts referenced here |
 |---|---|
-| [Identity and Access](../identity-and-access/model.md) | Account, account creation/matching, roles, sign-in, eligibility, and account-access checks. Detailed contracts remain pending. |
-| [Knowledge and Procedures](../knowledge-and-procedures/model.md) | Sourced profile information and contacts, opening hours, procedures, baseline checklists, and FAQ. |
-| [Sources](../sources/model.md) | Source identities, supplied material, retrieval, origin, and source dates. Retrieval does not register organizations. |
+| [IA-01](../identity-and-access/processes.md#ia-01--sign-in-and-identify-the-current-account) and [IA-02](../identity-and-access/processes.md#ia-02--provision-a-representative-account) | Account, account creation/matching, roles, sign-in, eligibility, and account-access checks. |
+| [KP-01](../knowledge-and-procedures/model.md#kp-01--interpret-sources-and-prepare-institution-information) and [KP-03](../knowledge-and-procedures/model.md#kp-03--supply-applicable-knowledge) | Sourced profile information and contacts, opening hours, procedures, baseline checklists, and FAQ. |
+| [Sources](../sources/model.md#class-diagrams) | Source/SourceRevision, institutional/branch applicability, retrieval and processing outcomes, and public/restricted SourceAttribution. Retrieval does not register organizations; source scope reuses IB-05. |
 | [Information Review](../information-review/model.md) | Content review outcomes, reviewer identity, and relevant dates. Assignment authority is not itself a review decision. |
 | [Situation Guidance](../situation-guidance/model.md) | Institution recommendations and selected institution/branch references; personalized guidance and private conversation context remain owned there. |
-| [Feedback and Reputation](../feedback-and-reputation/model.md) | Institution/procedure reviews, ratings, votes, and reports. |
+| [FR-01](../feedback-and-reputation/processes.md#fr-01--rate-a-target-and-optionally-review-a-procedure) and [FR-02](../feedback-and-reputation/processes.md#fr-02--vote-on-a-review-or-report-content) | Institution/procedure reviews, ratings, votes, and reports. |
 
 This conceptual model does not require one table per class or define API endpoints. The [logical database design](./database.md) stores main authority as the institution's required external Account reference, branch authority as an optional assignment row, and recovery progress as an internal operation record. Identity representation, physical database types, and external Account contracts remain open.
