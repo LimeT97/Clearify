@@ -26,7 +26,7 @@ body {
   padding: 0;
   background: var(--surface);
   color: var(--text);
-  font-family: 'Crostan', 'Kompas Diacritics', sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   font-size: 22px;
 }
 button,
@@ -64,7 +64,7 @@ h3,
 .profile-link,
 .category-tabs,
 .badge {
-  font-family: 'Crostan', 'Kompas Diacritics', sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   font-weight: 400;
 }
 h1 {
@@ -280,7 +280,7 @@ h2 {
 input,
 select,
 textarea {
-  font-family: 'Crostan', 'Kompas Diacritics', sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   font-weight: 400;
 }
 input:not([type='checkbox']):not([type='file']),
