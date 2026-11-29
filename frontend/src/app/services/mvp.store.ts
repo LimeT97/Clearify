@@ -12,6 +12,7 @@ import {
   Source,
 } from './mvp.models';
 import { seedState } from './mvp.seed';
+import { streamChat } from './chat.client';
 const KEY = 'clearify.frontend-demo.v1';
 export const uid = () => crypto.randomUUID();
 @Injectable({ providedIn: 'root' })
@@ -89,57 +90,69 @@ export class MvpStore {
     this.send(c.id, text, placeId);
     return c.id;
   }
+  readonly chatBusy = signal<Record<string, boolean>>({});
+  readonly chatErrors = signal<Record<string, string>>({});
+  readonly chatMetrics = signal<Record<string, { firstTokenMs: number; totalMs: number }>>({});
+  private readonly requests = new Map<string, AbortController>();
+
   send(id: string, text: string, placeId?: string) {
     const c = this.conversation(id);
-    if (!c || !text.trim()) return;
     const clean = text.trim();
-    const norm = clean
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
-    let scenario = c.scenario;
-    let continuing = c.continuing;
-    if (/bakalar|titul|vysok/.test(norm)) scenario = 'bachelor';
-    else if (/stredn|maturit/.test(norm)) scenario = 'secondary';
-    if (scenario === 'bachelor') {
-      if (/nepokrac|nebudem|koncim|nie\b/.test(norm)) continuing = false;
-      else if (/pokrac|budem stud|ano\b/.test(norm)) continuing = true;
+    if (!c || !clean || this.chatBusy()[id]) return;
+    if (clean.length > 4000) {
+      this.chatErrors.update((errors) => ({ ...errors, [id]: 'Správa môže mať najviac 4000 znakov.' }));
+      return;
     }
-    const place = this.state().institutions.find((i) => i.id === placeId);
-    const answer =
-      scenario === 'bachelor' && continuing === null
-        ? 'Pokračuješ po bakalárskom titule v ďalšom štúdiu? Vyber možnosť nižšie.'
-        : scenario === 'general'
-          ? 'Opíš, čo potrebuješ vybaviť a aké sú tvoje ďalšie plány. Ak podklad nenájdeme, odporučíme kontakt príslušnej inštitúcie.'
-          : scenario === 'bachelor' && continuing
-            ? 'Pripravil som vetvu pre pokračovanie v štúdiu: študijné oddelenie a kontakt s poisťovňou. Otvor jednotlivé kroky a checklist.'
-            : scenario === 'bachelor' && continuing === false
-              ? 'Keď nepokračuješ v štúdiu, zohľadni pracovné možnosti a kontakt s poisťovňou. Už nastupuješ do zamestnania alebo si prácu hľadáš? Konkrétne podmienky musí potvrdiť pobočka.'
-              : 'Pripravil som postup pre pracovné možnosti a kontakt s poisťovňou. Chceš pokračovať v štúdiu, už pracuješ alebo si prácu hľadáš? Okolnosti môžeš doplniť tu; konkrétne podmienky musí potvrdiť pobočka.';
-    const contextual = place
-      ? ' V kontexte teraz zohľadňujem pobočku ' +
-        place.name +
-        '. Otázky k jej podmienkam preber s uvedeným kontaktom.'
-      : '';
-    const next = {
-      ...c,
-      scenario,
-      continuing,
-      placeId: placeId || c.placeId,
-      updatedAt: new Date().toISOString(),
-      messages: [
-        ...c.messages,
-        { id: uid(), role: 'user' as const, text: clean },
-        { id: uid(), role: 'assistant' as const, text: answer + contextual },
-      ],
+    const assistantId = uid();
+    const selectedPlaceId = placeId || c.placeId;
+    const next: Conversation = {
+      ...c, ai: true, placeId: selectedPlaceId, updatedAt: new Date().toISOString(),
+      messages: [...c.messages,
+        { id: uid(), role: 'user', text: clean },
+        { id: assistantId, role: 'assistant', text: '' }],
     };
-    this.commit({
-      ...this.state(),
-      conversations: this.state().conversations.map((item) => (item.id === id ? next : item)),
+    this.commit({ ...this.state(), conversations: this.state().conversations.map((item) => item.id === id ? next : item) });
+    this.chatBusy.update((busy) => ({ ...busy, [id]: true }));
+    this.chatErrors.update((errors) => ({ ...errors, [id]: '' }));
+    this.chatOpen.set(true);
+    const controller = new AbortController();
+    this.requests.set(id, controller);
+    const place = this.state().institutions.find((item) => item.id === selectedPlaceId);
+    // Retain the original question plus recent turns, bounded on both client and server.
+    const eligible = next.messages.filter((message) => message.id !== assistantId && message.text && !message.failed);
+    const history = eligible.length > 8 ? [eligible[0], ...eligible.slice(-7)] : eligible;
+    const messages = history.map((message, index) => ({ role: message.role, content: message.text.slice(0, index === history.length - 1 ? 4000 : 2000) }));
+    const context = place ? JSON.stringify({ name: place.name, branch: place.branch, category: place.category }).slice(0, 2000) : undefined;
+    const timeout = setTimeout(() => controller.abort(), 95000);
+    void streamChat({ messages, context }, (event) => {
+      if (event.type === 'delta' && event.text) {
+        const delta = event.text;
+        this.state.update((state) => ({ ...state, conversations: state.conversations.map((chat) => chat.id !== id ? chat : {
+          ...chat, messages: chat.messages.map((message) => message.id === assistantId ? { ...message, text: message.text + delta } : message),
+        }) }));
+      }
+      if (event.type === 'done') {
+        this.chatMetrics.update((metrics) => ({ ...metrics, [id]: { firstTokenMs: event.firstTokenMs ?? 0, totalMs: event.totalMs ?? 0 } }));
+      }
+    }, controller.signal).catch((error: unknown) => {
+      const message = controller.signal.aborted ? 'Odpoveď bola zastavená.'
+        : error instanceof Error ? error.message : 'AI momentálne neodpovedá.';
+      this.chatErrors.update((errors) => ({ ...errors, [id]: message }));
+      this.state.update((state) => ({ ...state, conversations: state.conversations.map((chat) => chat.id !== id ? chat : {
+        ...chat, messages: chat.messages.map((item) => item.id === assistantId ? { ...item, failed: true } : item),
+      }) }));
+    }).finally(() => {
+      clearTimeout(timeout);
+      this.requests.delete(id);
+      this.chatBusy.update((busy) => ({ ...busy, [id]: false }));
+      this.commit(this.state());
     });
   }
+
+  stopChat(id: string) { this.requests.get(id)?.abort(); }
+
   proceduresFor(c?: Conversation) {
-    if (!c || c.scenario === 'general' || (c.scenario === 'bachelor' && c.continuing === null))
+    if (!c || c.ai || c.scenario === 'general' || (c.scenario === 'bachelor' && c.continuing === null))
       return [];
     const scenario =
       c.scenario === 'secondary'

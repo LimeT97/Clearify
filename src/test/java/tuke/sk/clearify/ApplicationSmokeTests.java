@@ -13,10 +13,21 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {"APP_NAME=Clearify smoke test", "EXTERNAL_API_KEY=smoke-test-secret"})
+        properties = {"APP_NAME=Clearify smoke test", "EXTERNAL_API_KEY=smoke-test-secret", "clearify.ai.api-key="})
 class ApplicationSmokeTests {
     @LocalServerPort
     private int port;
+
+    @Test
+    void missingAiKeyReturnsServiceUnavailable() throws Exception {
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/chat/stream"))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"messages\":[{\"role\":\"user\",\"content\":\"Ahoj\"}]}"))
+                    .build();
+            assertEquals(503, client.send(request, HttpResponse.BodyHandlers.ofString()).statusCode());
+        }
+    }
 
     @Test
     void applicationStartsAndExposesStatusWithoutCredentials() throws Exception {

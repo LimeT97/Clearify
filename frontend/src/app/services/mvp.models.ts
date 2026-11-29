@@ -54,11 +54,13 @@ export interface Procedure {
   summarySourceId?: string;
 }
 export interface Message {
+  failed?: boolean;
   id: string;
   role: 'user' | 'assistant';
   text: string;
 }
 export interface Conversation {
+  ai?: boolean;
   id: string;
   accountId: string;
   title: string;

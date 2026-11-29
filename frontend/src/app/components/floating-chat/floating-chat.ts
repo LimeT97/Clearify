@@ -1,4 +1,3 @@
-import { DisplayText } from '../display-text/display-text';
 import {
   Component,
   ElementRef,
@@ -16,7 +15,7 @@ import { MvpStore } from '../../services/mvp.store';
 
 @Component({
   selector: 'app-floating-chat',
-  imports: [DisplayText, FormsModule],
+  imports: [FormsModule],
   templateUrl: './floating-chat.html',
   styleUrl: './floating-chat.css',
 })
@@ -57,7 +56,7 @@ export class FloatingChat {
     this.store.state().institutions.find((i) => i.id === this.placeId()),
   );
   readonly needsClarification = computed(
-    () => this.chat()?.scenario === 'bachelor' && this.chat()?.continuing === null,
+    () => !this.chat()?.ai && this.chat()?.scenario === 'bachelor' && this.chat()?.continuing === null,
   );
   get draft() {
     return this.drafts()[this.chat()?.id || 'new'] || '';
@@ -67,7 +66,7 @@ export class FloatingChat {
   }
   constructor() {
     afterRenderEffect(() => {
-      const count = this.chat()?.messages.length;
+      const count = this.chat()?.messages.map((message) => message.text).join('').length;
       const element = this.messageList()?.nativeElement;
       if (this.store.chatOpen() && count && element) element.scrollTop = element.scrollHeight;
     });
@@ -86,7 +85,7 @@ export class FloatingChat {
   }
   send() {
     const text = this.draft.trim();
-    if (!text) return;
+    if (!text || this.store.chatBusy()[this.chat()?.id || '']) return;
     const chat = this.chat();
     this.draft = '';
     if (chat) this.store.send(chat.id, text, this.placeId());

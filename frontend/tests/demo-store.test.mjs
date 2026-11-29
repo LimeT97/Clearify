@@ -13,7 +13,7 @@ const serviceRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../src/app/services',
 );
-function harness() {
+function harness(fetcher = async () => new Response('event: delta\ndata: {"text":"Odpoveď modelu"}\n\nevent: done\ndata: {"firstTokenMs":10,"totalMs":20}\n\n', { headers: { 'Content-Type': 'text/event-stream' } })) {
   const memory = new Map();
   const cache = new Map();
   function load(name) {
@@ -32,6 +32,7 @@ function harness() {
       exports: module.exports,
       module,
       crypto: globalThis.crypto,
+      fetch: fetcher, TextDecoder, AbortController, setTimeout, clearTimeout, Error,
       localStorage: { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v) },
       require: (id) => (id === '@angular/core' ? angular : load(id.replace('./', ''))),
     };
@@ -41,27 +42,55 @@ function harness() {
   const { MvpStore } = load('mvp.store');
   return { store: new MvpStore(), restore: () => new MvpStore(), memory };
 }
-test('bachelor asks for clarification and produces different branches', () => {
-  const { store: s } = harness();
-  s.login('USER');
+const settled = async (store, id) => {
+  while (store.chatBusy()[id]) await new Promise((resolve) => setImmediate(resolve));
+};
+
+test('chat uses real transport and does not return seed recommendations', async () => {
+  let request;
+  const { store: s } = harness(async (url, options) => {
+    assert.equal(url, '/api/chat/stream');
+    request = JSON.parse(options.body);
+    return new Response('event: delta\ndata: {"text":"Pokračuješ v štúdiu?"}\n\nevent: done\ndata: {}\n\n', { headers: { 'Content-Type': 'text/event-stream' } });
+  });
   const id = s.createConversation('Získal som bakalársky titul.');
+  assert.equal(s.chatBusy()[id], true);
+  await settled(s, id);
+  assert.equal(request.messages[0].content, 'Získal som bakalársky titul.');
+  assert.equal(s.conversation(id).messages.at(-1).text, 'Pokračuješ v štúdiu?');
   assert.equal(s.proceduresFor(s.conversation(id)).length, 0);
-  s.send(id, 'Áno, pokračujem v štúdiu.');
-  assert.ok(s.proceduresFor(s.conversation(id)).some((p) => p.id === 'bachelor-continue'));
-  assert.ok(!s.proceduresFor(s.conversation(id)).some((p) => p.id === 'bachelor-stop'));
-  s.send(id, 'Nie, nepokračujem v štúdiu.');
-  assert.ok(s.proceduresFor(s.conversation(id)).some((p) => p.id === 'bachelor-stop'));
-  assert.ok(!s.proceduresFor(s.conversation(id)).some((p) => p.id === 'bachelor-continue'));
+  assert.equal(s.chatOpen(), true);
 });
-test('secondary school flow and place context persist', () => {
+
+test('history and branch context persist across requests', async () => {
   const { store: s, restore } = harness();
   s.login('USER');
   const id = s.createConversation('Skončil som strednú školu.');
+  await settled(s, id);
   s.send(id, 'Čo mám priniesť?', 'work');
-  assert.ok(s.proceduresFor(s.conversation(id)).some((p) => p.id === 'after-secondary'));
+  await settled(s, id);
   assert.equal(s.conversation(id).placeId, 'work');
   assert.equal(restore().conversation(id).messages.length, 4);
+  assert.equal(s.chatMetrics()[id].firstTokenMs, 10);
 });
+
+test('provider errors are visible and do not generate a canned answer', async () => {
+  const { store: s } = harness(async () => new Response('', { status: 503 }));
+  const id = s.createConversation('Pomôž mi');
+  await settled(s, id);
+  assert.ok(s.chatErrors()[id].includes('nakonfigurované'));
+  assert.equal(s.conversation(id).messages.at(-1).text, '');
+  assert.equal(s.conversation(id).messages.at(-1).failed, true);
+});
+
+test('duplicate sends are ignored while a response is in progress', async () => {
+  const { store: s } = harness();
+  const id = s.createConversation('Otázka');
+  s.send(id, 'Druhá otázka');
+  assert.equal(s.conversation(id).messages.length, 2);
+  await settled(s, id);
+});
+
 test('conversations remain partitioned by account', () => {
   const { store: s } = harness();
   s.login('USER');
@@ -212,4 +241,17 @@ test('catalog update preserves custom data, rejected edits, chats and review vot
   assert.equal(upgraded.state().reviews.find((r) => r.id === 'review-demo').votes['user-demo'], 1);
   assert.equal(upgraded.state().institutions.filter((i) => i.category === 'Školy').length, 3);
   assert.equal(upgraded.state().catalogVersion, 2);
+});
+
+
+test('stop cancels the request and marks the reply incomplete', async () => {
+  const { store: s } = harness((_url, { signal }) => new Promise((_resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+  }));
+  const id = s.createConversation('Otázka');
+  s.stopChat(id);
+  await settled(s, id);
+  assert.equal(s.chatBusy()[id], false);
+  assert.equal(s.chatErrors()[id], 'Odpoveď bola zastavená.');
+  assert.equal(s.conversation(id).messages.at(-1).failed, true);
 });
