@@ -1,6 +1,6 @@
 # Institutions and Branches — Processes
 
-**Status:** MVP process list and IB-01 through IB-05 specifications approved together under workflow step 2. Not implemented or verified at runtime. The class model, sequence diagrams, and database design await proposal and approval.
+**Status:** IB-01 through IB-05, the class model, all five sequences, and the logical database design are approved. Seven diagrams were rendered and reviewed; all 31 scenarios were checked across the three views. Cross-domain reference and contact-ownership corrections are applied and recorded in database.md. External owner contracts remain pending. Not implemented or verified at runtime.
 
 [Domain map](../../domain-analysis.md) · [MVP decisions](../../decisions.md) · [Model](./model.md) · [Database](./database.md)
 
@@ -127,7 +127,7 @@ Identity and Access and the other supporting contracts are not yet detailed. Sit
 
 ### Open policies and contracts
 
-- Concrete editable fields, validation, and conflict-detection mechanics remain for the model and database proposals within the approved name/location boundary.
+- Approved [table definitions](./database.md#table-definitions) define nonblank names/designations and optional location text; version checks and [T2](./database.md#t2--commit-an-institution-detail-edit) enforce edit conflicts logically. Physical SQL validation/locking syntax remains open.
 - Institutional assignments determine scope; the owning content domains must specify how that scope applies to their separate operations.
 
 ### Scenario walkthroughs
@@ -183,7 +183,7 @@ Identity and Access and the other supporting contracts are not yet detailed. Sit
 
 ### Open policies and contracts
 
-- Location representation and required fields remain for the class and database proposals; no geocoding provider or coordinate format is selected here.
+- The approved [branch table](./database.md#branch) stores required designation and optional location text. Structured geographic search, geocoding, and coordinate representation remain unspecified.
 - Closure, deletion, or transfer needs a separate proposal accounting for references from guidance, sources, content, and feedback.
 
 ### Scenario walkthroughs
@@ -217,7 +217,7 @@ Identity and Access and the other supporting contracts are not yet detailed. Sit
 2. Select branches within their institution and the requested assignment change.
 3. When adding a representative, reuse their existing Account if one exists; otherwise request Account creation through Identity and Access.
 4. Validate Account eligibility and the selected branches' current assignments.
-5. Recheck authority and conflicting assignment changes, then establish, replace, or remove the selected assignments.
+5. Recheck authority and conflicting assignment changes, then establish, replace, or remove all selected assignments together in one local transaction, or apply none of the batch changes.
 6. Show the representative's resulting scope and any branches left temporarily unassigned.
 
 ### Rules and responsibility
@@ -230,7 +230,7 @@ Identity and Access and the other supporting contracts are not yet detailed. Sit
 | IB-R20 | Reuse an existing Account when the representative already has one; do not create another Account for a new branch assignment. Matching and account eligibility belong to Identity and Access. | Institutions and Branches consumes the Identity and Access contract. |
 | IB-R21 | Removing an assignment removes authority for that branch without deleting the Account or unrelated assignments. Replacing a representative removes the old representative's branch authority and establishes the new assignment. An unassigned branch remains under the main representative. | Institutions and Branches. |
 | IB-R22 | Account creation alone grants no branch authority. Failed Account creation or assignment must not be reported as successful delegation. Cross-domain recovery and retry mechanics require the account and database contracts. | Institutions and Branches and Identity and Access. |
-| IB-R23 | Competing assignment changes must not leave two branch representatives on one branch or silently overwrite a conflicting change. | Institutions and Branches; enforcement and transaction details belong in database.md. |
+| IB-R23 | Competing assignment changes must not leave two branch representatives on one branch or silently overwrite a conflicting change. A selected multi-branch assignment batch commits together or applies none of its assignment changes. | Institutions and Branches; enforcement and transaction details are defined in database.md. |
 
 ### Participating concepts
 
@@ -241,7 +241,7 @@ Identity and Access and the other supporting contracts are not yet detailed. Sit
 ### Open policies and contracts
 
 - Account matching, representative eligibility, credential activation, and granting the REPRESENTATIVE role require Identity and Access specifications. This process authorizes delegation, not a specific authentication mechanism.
-- Transaction and retry behavior for assignment changes, including multi-branch operations and account creation followed by assignment failure, remains for database and cross-domain design. No all-or-nothing batch guarantee is introduced here.
+- Approved [T4](./database.md#t4--change-a-branch-assignment-batch) defines all-or-none local assignment batches and branch-version coordination. The [operation record](./database.md#institution_operation) correlates provisioning/recovery; external Account reconciliation and role freshness still require Identity and Access.
 
 ### Scenario walkthroughs
 
@@ -298,7 +298,7 @@ Identity and Access and the other supporting contracts are not yet detailed. Sit
 
 - Stable reference formats, lookup contracts, error representations, and assignment-scope consistency must be specified with consuming domains; no endpoint or database identifier format is selected here.
 - Existing Situation Guidance requirements are [SG-R10](../situation-guidance/processes.md#sg-02--explore-and-adapt-guidance-in-context) for branch-specific context and its [logical database conventions](../situation-guidance/database.md#scope-and-conventions) for external references. This domain supplies membership rather than redefining guidance storage.
-- Concrete public representation fields and content composition require the model and owning content-domain contracts. This process does not expose private Account fields by default.
+- Public organizational fields follow the approved [read projection](./database.md#reads--public-records-and-authorized-scope). Composing these records with sourced information/contact details requires the content owner's contract; private Account fields are not public organizational fields.
 
 ### Scenario walkthroughs
 
@@ -319,4 +319,4 @@ All five process specifications are approved. Their account, content, and review
 - **Reuse existing representative Accounts — A new branch assignment does not require another Account.** Apply IB-R20; matching belongs to Identity and Access.
 - **Separate organizational edits from informational content — Institution names, branch designations, and locations are maintained here; sourced profile information, contacts, hours, FAQ, and procedures follow their content and review owners.** Apply IB-R07.
 
-The next workflow step is the class-model proposal in chat. Class and sequence diagrams, database design, rendered review, cross-view consistency checks, and concrete cross-domain reference updates remain pending their respective approvals. No diagram structures or storage design are approved by these processes.
+The [class and sequence model](./model.md) and [logical database design](./database.md) are approved. The combined steps 7–8 review checked all 31 scenarios, ownership, rule coverage, retries, local concurrency, and currently available cross-domain contracts. Seven diagrams were rendered and visually reviewed. Approved cross-domain corrections now link Situation Guidance to IB-05 and the organizational table definitions, with sourced contact content routed through Knowledge and Procedures under its approved last-resort rule. Account integration, physical database enforcement, and the remaining owner contracts are still unimplemented.

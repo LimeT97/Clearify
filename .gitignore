@@ -144,6 +144,7 @@ node_modules/
 # Local AI workspaces
 # ==========================================
 codexworkspace/
+/AGENTS.md
 
 # ==========================================
 # Maven Wrapper exceptions

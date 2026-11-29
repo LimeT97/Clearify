@@ -1,0 +1,120 @@
+:host {
+  display: block;
+}
+.header {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  min-height: 88px;
+  padding: 20px clamp(20px, 4vw, 64px);
+  background: var(--primary);
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
+}
+.primary-nav,
+.account-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.primary-nav {
+  align-self: stretch;
+}
+.primary-nav a,
+.profile-link {
+  color: var(--ink);
+  text-decoration: none;
+  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+.primary-nav a.active,
+.profile-link.active {
+  border-color: var(--ink);
+}
+.account-nav {
+  gap: 18px;
+}
+.profile-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.menu-button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 25px;
+  height: 27px;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.menu-button span {
+  height: 2px;
+  background: var(--ink);
+  width: 100%;
+  border-radius: 2px;
+}
+.dropdown {
+  position: absolute;
+  z-index: 40;
+  right: 20px;
+  top: calc(100% - 1px);
+  min-width: 240px;
+  padding: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+}
+.dropdown a {
+  display: block;
+  color: var(--ink);
+  padding: 13px 14px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+.dropdown a:hover {
+  background: var(--primary-soft);
+}
+@media (max-width: 1000px) {
+  .header {
+    gap: 15px;
+    padding: 18px 22px;
+  }
+  .primary-nav {
+    gap: 16px;
+  }
+  .primary-nav a,
+  .profile-link {
+    font-size: 13px;
+  }
+  .account-nav {
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .primary-nav {
+    display: none;
+  }
+  .header {
+    min-height: 76px;
+    padding: 18px 20px;
+  }
+  .profile-link {
+    font-size: 13px;
+  }
+}

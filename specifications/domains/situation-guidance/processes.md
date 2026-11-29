@@ -10,14 +10,14 @@ Situation Guidance understands a person's circumstances through conversation, re
 
 | Dependency | Responsibility outside this domain |
 |---|---|
-| [Knowledge and Procedures](../knowledge-and-procedures/processes.md) | Reusable content, baseline procedures and checklists, source-selection and freshness policies. |
+| [Knowledge and Procedures](../knowledge-and-procedures/processes.md) | Reusable content, baseline procedures and checklists, sourced contact content and references, source-selection and freshness policies. |
 | [Information Review](../information-review/processes.md) | Confirmation, correction, rejection, and review records. |
-| [Institutions and Branches](../institutions-and-branches/processes.md) | Institution and branch identities, relationships, locations, and representative assignments. |
+| [Institutions and Branches — IB-05](../institutions-and-branches/processes.md#ib-05--obtain-institution-and-branch-records) | Institution and branch identities, parent membership, organizational locations, and authorized assignment-scope results. Sourced contacts belong to Knowledge and Procedures. |
 | [Sources](../sources/processes.md) | Source retrieval, processing, origin, and source dates. |
 | [Identity and Access](../identity-and-access/processes.md) | Account identity, sign-in, roles, and access rules. |
 | [Feedback and Reputation](../feedback-and-reputation/processes.md) | Reviews, ratings, votes, reports, and reputation. |
 
-These domains have no detailed specifications yet. Their listed responsibilities follow the approved domain map; concrete contracts remain to be specified with their owners.
+Institutions and Branches has approved processes, a class/sequence model, and logical storage. The other five dependency domains have no detailed specifications yet. Concrete identity, content, source, and review contracts remain to be specified with their owners.
 
 ## MVP processes
 
@@ -61,8 +61,8 @@ Guest access to guidance and details is approved. Saving conversations for later
 | SG-R03 | For verified information, show the verification date. Otherwise, show the publication date. Clearly identify the date type. | Situation Guidance displays dates supplied by the owning domains. |
 | SG-R04 | If neither date is known, indicate that the date is unknown and warn that the information may be correct but has not been verified. | Situation Guidance. |
 | SG-R05 | Preserve source and review information supplied by the owning domains; generating an answer does not approve its contents. | Situation Guidance consumes source and review information without changing its meaning. |
-| SG-R06 | Explain uncertain opening hours and offer a contact or suitable alternative without claiming uncertain opening status as fact. | Situation Guidance uses institution information and its uncertainty supplied by the owning domains. |
-| SG-R07 | When sufficiently reliable guidance is unavailable, explain the limitation and offer a verifiable contact where available. | Situation Guidance; source-selection and freshness policies belong to Knowledge and Procedures. |
+| SG-R06 | Explain uncertain opening hours and offer a suitable alternative where available without claiming uncertain opening status as fact. If sources and procedures cannot resolve the question, apply the last-resort contact rule SG-R20. | Situation Guidance uses information and uncertainty supplied by the owning domains. |
+| SG-R07 | When sufficiently reliable guidance is unavailable after using available sources and procedures, explain the limitation and apply the last-resort contact rule SG-R20. | Situation Guidance; source-selection and freshness policies belong to Knowledge and Procedures. |
 | SG-R08 | Account-linked conversations remain private and are saved until their owner deletes them. Guest access does not provide account-linked history. USER, REPRESENTATIVE, and ADMIN roles do not grant access to another account's conversations. Any extracted review request must exclude private conversation data. The AI provider may receive the context needed to answer. | Situation Guidance enforces conversation ownership using account identity supplied by Identity and Access. |
 | SG-R09 | Source-selection and freshness policies remain owned by Knowledge and Procedures; review decisions remain owned by Information Review. | The named domains own their policies and decisions; Situation Guidance applies their contracts. |
 
@@ -109,7 +109,7 @@ These name participants in the process, not an approved class model or database 
 | Trigger and preconditions | The person opens an institution, branch, or procedure. An existing conversation supplies context where available; personal guidance requires the relevant circumstances. |
 | Main flow | Follow the main flow and missing-baseline fallback below. |
 | Rules and exceptions | Apply SG-R10 through SG-R21 below and the relevant SG-01 rules for information dates, review status, uncertainty, and privacy. |
-| Acceptance examples | Use SG-02-A01 through SG-02-A09 below. |
+| Acceptance examples | Use SG-02-A01 through SG-02-A13 below. |
 
 ### Main flow
 
@@ -124,8 +124,10 @@ These name participants in the process, not an approved class model or database 
 
 1. If no suitable baseline exists, request internet search and scraping through the Sources and Knowledge and Procedures domains.
 2. If relevant information is found, prepare guidance and a checklist with sources, dates, and review information under SG-R02 through SG-R05.
-3. If an answer still cannot be found, suggest contacts associated with the closest relevant information or subject group.
-4. Explain why each contact may help and how it relates to the question. Do not present the contact as certain to resolve it.
+3. Only if available sources and procedures still cannot provide a usable answer, request relevant contact information through Knowledge and Procedures as a last resort.
+4. If relevant specified, verified contacts exist, use those. Preserve their source and review information; merely finding or adding a contact does not approve it.
+5. Otherwise, suggest possible contacts with a traceable basis in the closest relevant information or subject group. Explain why each could help and clearly identify the suggestions as unconfirmed.
+6. Do not invent contact details or guarantee resolution. If no traceable contact can be found, explain the limitation instead of fabricating a suggestion.
 
 ### Rules and responsibility
 
@@ -141,7 +143,7 @@ These name participants in the process, not an approved class model or database 
 | SG-R17 | Closing the chat does not erase the conversation or draft message. | Situation Guidance. |
 | SG-R18 | Opening a detail directly does not establish the person's circumstances; ask when those circumstances affect the answer. | Situation Guidance. |
 | SG-R19 | If no suitable baseline exists, request internet search and scraping before giving up on the answer. Use relevant results to prepare sourced guidance and a checklist under the approved information-display rules. | Situation Guidance requests content through Knowledge and Procedures; Sources owns internet retrieval and processing. |
-| SG-R20 | If an answer still cannot be found, suggest available contacts associated with the closest relevant information or subject group. Explain why each may help and how it relates to the question, without guaranteeing resolution. | Situation Guidance selects and explains contact suggestions using information supplied by the owning domains. |
+| SG-R20 | Contacts are a last resort only when available sources and procedures cannot provide a usable answer. Use relevant specified, verified contacts if available. Otherwise suggest possible contacts with a traceable basis, explain why each could be relevant, and clearly identify them as unconfirmed. Do not invent contact details or guarantee resolution; if no traceable contact exists, explain the limitation. Finding or adding a contact is not itself approval. | Situation Guidance selects and explains contacts; Knowledge and Procedures supplies contact content and supporting references, Sources owns retrieval, and Information Review owns verification outcomes. Institutions and Branches supplies organizational identities and membership. |
 | SG-R21 | Reviews and voting remain owned by Feedback and Reputation. | Situation Guidance does not redefine or implement those domain rules. |
 
 ### Participating concepts
@@ -152,13 +154,13 @@ These name participants in the process, not an approved class model or database 
 - Baseline procedure and checklist: reusable content owned by Knowledge and Procedures.
 - Personalized steps and checklist: guidance adapted to the person's situation without modifying the baseline.
 - Source and review information: information dates, origin, and review outcomes used under SG-R02 through SG-R05.
-- Suggested contact and related subject group: a possible next contact, with an explanation of its relevance when no answer can be found.
+- Suggested contact and related subject group: last-resort specified, verified contacts, or otherwise unconfirmed possible contacts with a traceable basis and relevance explanation.
 
 These name participants in the process, not an approved class model or database design.
 
 ### Open policies and contracts
 
-- Concrete contracts for source retrieval, reusable baselines, branch-specific information, and contact information remain to be specified with their owning domains.
+- Organizational identity and membership follow [IB-05](../institutions-and-branches/processes.md#ib-05--obtain-institution-and-branch-records). Contracts for source retrieval, reusable baselines, branch-specific content, and sourced contact information remain to be specified with their owning domains.
 - Contact-matching implementation and final explanatory wording are not selected here; the required outcome is relevance to the question and an explanation of why the contact may help.
 - Information dates, uncertainty, and privacy follow the approved SG-01 rules rather than introducing separate policies.
 
@@ -175,6 +177,10 @@ These name participants in the process, not an approved class model or database 
 | SG-02-A07 | Guidance includes information with review outcomes, dates, or uncertainty. | Rejected information is excluded; dates and uncertainty follow the approved SG-01 rules. |
 | SG-02-A08 | No suitable baseline exists and internet search and scraping find relevant information. | The system prepares sourced guidance and a checklist, displaying dates and review information under SG-R02 through SG-R05. |
 | SG-02-A09 | No suitable baseline exists and internet search and scraping still find no answer. | The system suggests available contacts associated with the closest relevant information or subject group and explains why each may help, without guaranteeing resolution. |
+| SG-02-A10 | No usable answer is found and relevant specified, verified contacts are available. | Those contacts are used as the last resort, preserving their source and review information; unconfirmed alternatives do not replace them. |
+| SG-02-A11 | No usable answer or relevant verified contact is available, but related information supports possible contacts. | Suggest those possible contacts with supporting references, explain each one's relevance, and clearly identify them as unconfirmed. |
+| SG-02-A12 | Available sources or a procedure provide a usable answer. | Give the sourced guidance; do not invoke the last-resort contact fallback. |
+| SG-02-A13 | Neither a usable answer nor any traceable relevant contact is available. | Explain the limitation without inventing contact details. |
 
 ## SG-03 — Resume a saved conversation
 
@@ -239,4 +245,4 @@ These name participants in the process, not an approved class model or database 
 
 ## Open policies
 
-The three MVP processes, class model, sequences, ER views, and logical table/enforcement/transaction definitions are approved. The [database consistency review](./database.md#specification-consistency-review) records coverage of all 23 acceptance examples. The [cross-domain contract review](./database.md#open-policies-and-limitations) identifies the owning documents and pending contracts; all other domains' detailed specification files are currently empty. Cross-domain contracts and technical retention details remain open as identified under each process. No implementation or runtime behavior is established by this document.
+The three MVP processes, class model, sequences, ER views, and logical table/enforcement/transaction definitions are approved. The last-resort contact rule and its four additional scenarios are approved. The [database consistency review](./database.md#specification-consistency-review) records coverage of all 27 acceptance examples. The [cross-domain contract review](./database.md#open-policies-and-limitations) links approved Institutions and Branches definitions and identifies pending contracts with the five unspecified domains. Cross-domain integration and technical retention details remain open as identified under each process. No implementation or runtime behavior is established by this document.

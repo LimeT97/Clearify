@@ -1,0 +1,9 @@
+<footer class="footer">
+  <a class="footer-brand" routerLink="/user/ask">Clearify</a>
+  <nav class="footer-columns" aria-label="Odkazy v pätičke">
+    <div><a routerLink="/user/ask">Opýtať sa</a><a routerLink="/user/info">Nájsť info</a><a routerLink="/user/faq">Časté problémy</a></div>
+    <div><a routerLink="/user/info" [queryParams]="{category:'offices'}">Úrady</a><a routerLink="/user/info" [queryParams]="{category:'hospitals'}">Nemocnice</a><a routerLink="/user/info" [queryParams]="{category:'services'}">Služby</a></div>
+    <div><a routerLink="/user/info" [queryParams]="{category:'schools'}">Školy</a><a routerLink="/user/info" [queryParams]="{category:'companies'}">Firmy</a><a routerLink="/user/info" [queryParams]="{category:'foreigners'}">Cudzinci</a></div>
+  </nav>
+  <div class="footer-actions"><a routerLink="/user/profile" aria-label="Profil"><span class="person-icon" aria-hidden="true"></span></a><a routerLink="/login" aria-label="Prihlásenie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 4h6v16h-6M3 12h12m-5-5 5 5-5 5"/></svg></a></div>
+</footer>

@@ -2,7 +2,7 @@
 
 **Status:** Logical storage design approved with workflow steps 4–6. No database product, physical migration, or runtime implementation is selected by this document. Cross-domain contracts and provider/backup retention remain open.
 
-**Verification:** All three ER views were rendered and visually reviewed. Their entities match all 13 table definitions. Workflow steps 7 and 8 checked the 23 acceptance examples, rule coverage, ownership, local links, and existing cross-domain references. These are specification checks, not executed database or application tests.
+**Verification:** All three ER views were rendered and visually reviewed. Their entities match all 13 table definitions. Workflow steps 7 and 8 checked the 27 acceptance examples, rule coverage, ownership, local links, and cross-domain references, including the approved last-resort contact rule. These are specification checks, not executed database or application tests.
 
 [Domain map](../../domain-analysis.md) · [Processes](./processes.md) · [Model and sequences](./model.md)
 
@@ -311,7 +311,7 @@ Every AI-added item needs at least one evidence link with source provenance. Thi
 
 ### contact_suggestion
 
-**Purpose:** Record a possible contact and an explanation of its relevance, including the no-answer fallback.
+**Purpose:** Record a last-resort specified, verified contact, or otherwise an unconfirmed possible contact with a traceable basis and relevance explanation under SG-R20.
 
 | Column | Meaning | Requirement |
 |---|---|---|
@@ -325,7 +325,9 @@ Every AI-added item needs at least one evidence link with source provenance. Thi
 | `related_subject` | Closest relevant information or subject group used for matching. | Required. |
 | `relevance_explanation` | Why this contact may help with the question. | Required. |
 
-Stored explanations must not claim guaranteed resolution. This is a private historical suggestion, not a new authoritative contact-directory record.
+Contacts are stored as fallback suggestions only after available sources and procedures cannot provide a usable answer. Choose relevant specified, verified contacts when available; otherwise explain why traceable possible contacts could help and clearly identify them as unconfirmed. Do not invent contact details or guarantee resolution. If none has a traceable basis, store the limitation in the answer instead of a fabricated contact row. This is a private historical suggestion, not a new authoritative contact-directory record.
+
+Each contact row requires at least one same-conversation `guidance_evidence` link to the supporting `information_reference`. Preserve the actual supplied source, reviewer/outcome, and date information there; the historical answer preserves the verified/unconfirmed presentation. Account/organizational identity alone is not contact evidence. T2 validates the fallback condition, verified-contact preference, evidence, and uncertainty wording before committing the complete response. No new table or diagram entity is required.
 
 ### information_reference
 
@@ -402,7 +404,7 @@ The primary key is `(conversation_id, notice_id, message_id)`. Both foreign keys
 | SG-R01, SG-R12, SG-R18 | Situation Guidance checks missing circumstances and uses the retained Context; no database constraint can establish whether circumstances are sufficient. |
 | SG-R02, SG-R05, SG-R09 | Apply the owning domains' current content/review contracts before presenting current guidance. Historical snapshots retain what was used; local storage does not approve content. |
 | SG-R03, SG-R04 | Separate publication, verification, generation, capture, and detection fields; application labels the relevant information date and handles unknown dates. |
-| SG-R06, SG-R07, SG-R20 | Application explains uncertainty/limitations and selects possible related contacts; contact records require the related subject and relevance explanation. |
+| SG-R06, SG-R07, SG-R20 | Only when sources/procedures cannot answer, select relevant specified, verified contacts; otherwise traceable possible contacts with explicit uncertainty and relevance explanations. Contact rows require evidence links; no traceable contact means an explained limitation. |
 | SG-R08, SG-R22, SG-R23, SG-R27, SG-R28 | Owner-filtered application access and same-conversation foreign keys protect private history. Private data is excluded from extracted review requests; AI integration receives needed context under its agreed boundary. |
 | SG-R10, SG-R11, SG-R13 | Application preserves the original situation, validates external selections, and uses ordered procedure/step rows. |
 | SG-R14 | Baseline references are external; personalizing inserts owned guidance rather than writing the reusable baseline. |
@@ -454,7 +456,7 @@ Backup cleanup, temporary guest-session retention, external-provider retention, 
 
 ### Specification consistency review
 
-The workflow step-7 walkthrough checked all 23 approved acceptance examples across the processes, class/sequence views, and logical storage. The mappings below record design coverage, not successful execution of application or database tests.
+The workflow step-7 walkthrough checked all 27 approved acceptance examples across the processes, class/sequence views, and logical storage. The mappings below record design coverage, not successful execution of application or database tests.
 
 | Scenario | Model/sequence coverage | Storage/enforcement coverage |
 |---|---|---|
@@ -474,7 +476,11 @@ The workflow step-7 walkthrough checked all 23 approved acceptance examples acro
 | SG-02-A06 | Direct-entry/missing-circumstances sequence branch. | Selected context does not invent circumstances; application requests missing inputs. |
 | SG-02-A07 | InformationReference and current review validation. | SG-R02 through SG-R05 plus captured dates/provenance. |
 | SG-02-A08 | Knowledge-to-Sources missing-baseline lookup. | Nullable baseline reference allows sourced personalized output; evidence is committed with it. |
-| SG-02-A09 | Related-subject lookup followed by possible contacts. | Required related subject and contact explanation; no guaranteed-resolution field. |
+| SG-02-A09 | Last-resort contact lookup after sources/procedures fail to answer. | Required related subject, evidence, and explanation; no guaranteed-resolution field. |
+| SG-02-A10 | SG-02 verified-contact branch. | T2 validates relevant specified, verified contacts are used when available; captured information references retain review/source metadata. |
+| SG-02-A11 | SG-02 possible-contact branch when no relevant verified contacts exist. | Evidence-linked possible contacts, relevance explanations, and explicit unconfirmed wording in the stored answer. |
+| SG-02-A12 | SG-02 usable-answer branch. | T2 gives sourced guidance without invoking the last-resort contact fallback. |
+| SG-02-A13 | SG-02 no-traceable-contact branch. | Store the explained limitation without inventing a contact row or evidence. |
 | SG-03-A01 | Restored historical messages and SituationContext. | Owner-filtered saved records and ordered Messages. |
 | SG-03-A02 | Wrong-owner branch before private history is returned. | Identity-backed owner check; role privileges do not override it. |
 | SG-03-A03 | Current content lookup and GuidanceChangeNotice. | Append notice/message links under T3 without changing historical snapshots. |
@@ -489,12 +495,12 @@ The transaction walkthrough also checked duplicate-request handling, a context c
 | Dependency | Contract needed | Current status |
 |---|---|---|
 | [Identity and Access](../identity-and-access/processes.md) | Stable authenticated Account identity for owner-filtered operations; roles do not override ownership. | Required by this domain; owning specification is empty. |
-| [Institutions and Branches](../institutions-and-branches/processes.md) | Stable institution/branch references, branch membership, location, and contact details. | Required by this domain; owning specification is empty. |
-| [Knowledge and Procedures](../knowledge-and-procedures/processes.md) | Stable reusable-content/baseline references, content revisions, source-selection/freshness behavior, and related-subject matches for contact fallback. | Required by this domain; owning specification is empty. |
+| [Institutions and Branches — IB-05](../institutions-and-branches/processes.md#ib-05--obtain-institution-and-branch-records) | Stable institution/branch references, actual parent membership, and organizational location. | Approved [institution](../institutions-and-branches/database.md#institution) and [branch](../institutions-and-branches/database.md#branch) definitions; physical reference representation and integration remain open. |
+| [Knowledge and Procedures](../knowledge-and-procedures/processes.md) | Reusable-content/baseline references, content revisions, source-selection/freshness behavior, sourced contact content with supporting references, and related-subject matching. | Owner specification is empty. SG-R20 defines the last-resort trigger and verified-contact preference; adding/finding a contact does not approve it. |
 | [Sources](../sources/processes.md) | Retrieved content with origin and source dates, including explicit absence of a known date. | Required through the Knowledge boundary; owning specification is empty. |
 | [Information Review](../information-review/processes.md) | Current outcomes, actual verification dates/reviewer references, change markers, and the consistency mechanism for a review change racing with new guidance. | Required by this domain; owning specification is empty. |
 | [Feedback and Reputation](../feedback-and-reputation/processes.md) | Its own review/vote/report rules and any non-private extracted review request contract. | Outside this schema; owning specification is empty. |
 
 No external owner schema or provider choice is established by these requirements. Physical SQL types, migrations, transaction/isolation syntax, indexes, temporary session implementation, backup cleanup, and provider retention need implementation design after the relevant choices and contracts are agreed. No executable SQL, database concurrency test, or deployed storage is provided by this document.
 
-**Cross-domain review:** Workflow step 8 reviewed the six other domains' existing process/model/database files and the approved domain map. All 18 other-domain specification files are currently empty. There are no existing detailed definitions to consolidate or process/class/table identifiers to link yet. References above point to the owning documents and explicitly mark the required contracts as pending. No other domain's responsibilities or specifications were written or changed. Reconcile these references when those domains are specified; this review does not mark their contracts complete.
+**Cross-domain review:** Workflow step 8 links approved IB-05, the Institution/Branch model, and the institution/branch table definitions. Sourced contacts are obtained through Knowledge and Procedures, review outcomes through Information Review, and retrieval through Sources; Institutions and Branches supplies organizational identities and membership. Its definitions are reused rather than duplicated here. The other five domains' 15 specification files are empty; their contracts remain pending. The approved SG-R20 clarification adds no table or ER relationship: existing contact evidence and captured review/source information support last-resort verified contacts and unconfirmed possible contacts. No implementation or completed external integration is established by this review.

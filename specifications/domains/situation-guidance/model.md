@@ -2,7 +2,7 @@
 
 **Status:** Class model and combined workflow steps 4–6 approved. The two class views and three sequence diagrams cover SG-01, SG-02, and SG-03. Storage is defined in database.md. Cross-domain contracts remain pending specification with their owners.
 
-**Verification:** Both class diagrams and all three sequence diagrams were rendered and visually reviewed. All 23 process acceptance examples were walked through against this model and the logical database design. Cross-domain references were reviewed against the currently available files; required contracts remain pending with their owners. No implementation or database execution is established by these diagrams.
+**Verification:** Both class diagrams and all three sequence diagrams were rendered and visually reviewed. The updated SG-02 contact branches were rerendered and reviewed; all 27 process acceptance examples are covered by this model and the logical database design. Cross-domain references link the approved Institutions and Branches specification; remaining owner contracts are pending. No implementation or database execution is established by these diagrams.
 
 [Domain map](../../domain-analysis.md) · [Processes](./processes.md) · [Database](./database.md)
 
@@ -20,7 +20,7 @@ Situation Guidance owns the private conversation, its context, personalized guid
 | InstitutionRecommendation | Identifies a relevant institution or branch and explains its relevance. | SG-01, SG-02 |
 | PersonalizedProcedure | Contains ordered steps adapted to the person's circumstances. | SG-01, SG-02 |
 | ChecklistItem | Describes something to bring; AI-added items carry source references. | SG-02 |
-| ContactSuggestion | Identifies a possible contact and explains why it may help with the question. | SG-01, SG-02 |
+| ContactSuggestion | Identifies a last-resort verified contact or, when none is available, an unconfirmed possible contact with supporting references and a relevance explanation. | SG-01, SG-02 |
 | InformationReference | Connects guidance to the information used, preserving origin, relevant dates, and supplied review information. | SG-01, SG-02, SG-03 |
 
 ## Class diagrams
@@ -88,6 +88,7 @@ classDiagram
 ```
 
 - A GuidanceResponse belongs to exactly one generated Message in the conversation view.
+- ContactSuggestion follows SG-R20: only after sources/procedures fail to provide a usable answer, use relevant specified, verified contacts first; otherwise explain traceable, unconfirmed possible contacts. Contact details are never invented. Supporting information preserves the basis and supplied review outcome for each contact.
 - A response can contain zero or many recommendations, personalized procedures, and contact suggestions. A clarification question need not contain any of these.
 - A PersonalizedProcedure belongs to one response, contains ordered steps, and can have zero or many ChecklistItems.
 - Guidance elements reference supporting information. The general optional relationship does not relax the rule that every AI-added ChecklistItem requires at least one source reference.
@@ -190,23 +191,35 @@ sequenceDiagram
             AI-->>SG: Steps, checklist, and supporting references
             SG->>SG: Exclude rejected claims and validate AI-item sources
             Note over SG,KP: Personalization does not update the reusable baseline
-        else Search and scraping still found no answer
-            SG->>KP: Find closest related information or subject group
-            KP-->>SG: Related subject and information references
-            SG->>IB: Obtain available related contacts
-            IB-->>SG: Possible contacts
-            SG->>SG: Explain why each contact may help
+        else Sources and procedures still cannot provide a usable answer
+            SG->>KP: Obtain relevant specified contacts and supporting references
+            KP-->>SG: Available contacts, provenance, and related subject
+            SG->>IR: Obtain current contact review outcomes
+            IR-->>SG: Verified, unconfirmed, or rejected outcomes
+            alt Relevant specified, verified contacts available
+                SG->>SG: Use those contacts as last resort with source and review information
+            else No relevant verified contacts
+                SG->>KP: Find traceable possible contacts for the related question
+                KP-->>SG: Possible contacts and references, or none found
+                SG->>IR: Obtain available outcomes for candidate contact information
+                IR-->>SG: Available outcomes or unknown, exclude rejected contacts
+                alt Traceable eligible possible contacts found
+                    SG->>SG: Explain relevance and clearly identify suggestions as unconfirmed
+                else No traceable eligible contact
+                    SG->>SG: Explain limitation without inventing contact details
+                end
+            end
         end
         opt Signed-in Account
             SG->>History: Owner/version-check and atomically save answer/context
             History-->>SG: Commit or reject without partial guidance
         end
-        SG-->>Person: Guidance or explained possible contacts
+        SG-->>Person: Guidance, last-resort contacts, or explained limitation
     end
     Note over Person,SG: Closing the chat preserves conversation and draft
 ```
 
-If retrieved information is unusable after applying the current review outcomes, the insufficient-information/contact path applies under SG-R07 and SG-R20. Contact relevance is based on the question and related subject, without a guarantee that the contact can resolve it. Guest state is not inserted into account-owned saved-history tables. Existing saved context must be loaded through an owner-filtered operation before it is used; direct entry to public details does not grant access to any saved conversation. A rejected owner/version/existence check returns an explicit write failure rather than presenting an uncommitted stale answer as a successful saved result.
+If retrieved information is unusable after applying current review outcomes, the last-resort path applies under SG-R07 and SG-R20. Use relevant specified, verified contacts when available; otherwise explain traceable possible contacts and identify them as unconfirmed. Unknown review status does not become approval; rejected contact information is excluded. Contact content is obtained through Knowledge and Procedures, with Sources owning retrieval and Information Review owning review outcomes. Institution/branch identities and membership follow IB-05. No suggestion guarantees resolution. Guest state is not inserted into account-owned saved-history tables. Existing saved context must be loaded through an owner-filtered operation before it is used; direct entry to public details does not grant access to any saved conversation. A rejected owner/version/existence check returns an explicit write failure rather than presenting an uncommitted stale answer as a successful saved result.
 
 ### SG-03 — Resume a saved conversation
 
@@ -274,12 +287,12 @@ Current information and review lookups do not rewrite historical messages or cap
 | Owning domain | Concepts referenced here |
 |---|---|
 | [Identity and Access](../identity-and-access/model.md) | Account identity; sign-in and role definitions remain external. |
-| [Institutions and Branches](../institutions-and-branches/model.md) | Institution and branch identities, relationships, and locations. |
-| [Knowledge and Procedures](../knowledge-and-procedures/model.md) | Reusable information, baseline procedures and checklists, source-selection and freshness policies. |
+| [Institutions and Branches](../institutions-and-branches/model.md#class-diagram) | Approved Institution and Branch concepts, locations, parent membership, and assignment scope obtained through [IB-05](../institutions-and-branches/processes.md#ib-05--obtain-institution-and-branch-records). |
+| [Knowledge and Procedures](../knowledge-and-procedures/model.md) | Reusable information, baseline procedures and checklists, sourced contact content and references, source-selection and freshness policies. |
 | [Sources](../sources/model.md) | Source identities, origin, and source dates. |
 | [Information Review](../information-review/model.md) | Review outcomes, reviewer, and verification dates. |
 | [Feedback and Reputation](../feedback-and-reputation/model.md) | Reviews, ratings, votes, and reports; these are outside the class views. |
 
-These domains' detailed models are not yet specified. Their internal structures, reference formats, and contracts are not defined by these diagrams. A conceptual class does not imply a database table, service deployment, or specific persistence technology.
+Institutions and Branches has an approved model and logical storage. The other five domains' detailed models are not yet specified. This diagram does not select external identifier formats or complete their integration contracts. A conceptual class does not imply a database table, service deployment, or specific persistence technology.
 
 The [database design](./database.md) implements the approved ownership and storage requirements logically, without selecting a database product. Workflow steps 4–6 were approved together. Physical migrations, provider integration, and the owning domains' internal contracts are not implemented by these documents.

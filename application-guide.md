@@ -175,7 +175,7 @@ These scenarios exercise the application flow; they do not require separate butt
 | GET | `/api/status` | Returns the application name and status `UP`. |
 | GET | `/actuator/health` | Technical backend health check. |
 
-See [StatusController.java](src/main/java/tuke/sk/clearify/backend/StatusController.java) and [application.properties](src/main/resources/application.properties) for implementation and configuration. Startup instructions are in [setup.md](setup.md).
+See [StatusController.java](src/main/java/tuke/sk/clearify/backend/StatusController.java) and [application.properties](src/main/resources/application.properties) for implementation and configuration. Startup instructions are in [getting started](documentation/getting-started.md).
 
 ### APIs not yet implemented
 

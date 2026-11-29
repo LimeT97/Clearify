@@ -1,0 +1,8 @@
+<div class="app-shell">
+  <app-header />@if(store.storageError()){
+  <p class="demo-banner" role="alert">{{store.storageError()}}</p>
+  }
+  <main id="main-content"><router-outlet /></main>
+  <app-footer />
+  <app-floating-chat />
+</div>

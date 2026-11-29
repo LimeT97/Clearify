@@ -1,0 +1,11 @@
+<button type="button" class="info-trigger" [attr.aria-expanded]="open()" [attr.aria-controls]="menuId" (click)="open.set(true)" (keydown.arrowdown)="open.set(true); $event.preventDefault()">
+  Nájsť info<span aria-hidden="true">⌄</span>
+</button>
+<div class="category-menu" [id]="menuId" [hidden]="!open()">
+  <nav aria-label="Kategórie informácií">
+    @for (category of categories; track category.id) {
+      <a routerLink="/user/info" [queryParams]="{category: category.id}" [style.background]="category.color" (click)="open.set(false)">{{category.label}}</a>
+    }
+    <a class="faq" routerLink="/user/faq" (click)="open.set(false)">FAQ</a>
+  </nav>
+</div>

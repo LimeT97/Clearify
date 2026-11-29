@@ -16,10 +16,11 @@ Institutions contribute and review information, while people share their experie
 - `./src/main/java/` — Java application source.
 - `./src/main/resources/` — Application configuration and database schema.
 - `./src/test/` — Backend tests.
-- `./frontend/` — Frontend application, with Angular configuration.
+- `./src/main/java/tuke/sk/clearify/frontend/` — Angular frontend; see its `README.md` for structure and entry files.
 - `./pom.xml` — Maven build configuration.
 - `./.mvn/`, `./mvnw`, and `./mvnw.cmd` — Maven Wrapper configuration and launchers.
 - `./README.md` — Project setup and usage documentation.
+- `./specifications/decisions.md` — MVP scope and technical decisions.
 
 Read a folder's `AGENTS.md`, if present, before working there.
 
@@ -28,6 +29,7 @@ Read a folder's `AGENTS.md`, if present, before working there.
 - Keep chat concise. If a request is unclear or conflicts with a previous decision, state the specific ambiguity or conflict and ask me to resolve it.
 - Before starting a task, post a short numbered list of steps and wait for my approval. Read-only checks needed to prepare the plan are allowed.
 - When requesting plan approval, ask “Approve this plan?”
+- Do not restate or list the AGENTS.md approval rules when asking for approval.
 - After the task, briefly report what changed, what was verified, and any open decision needing my attention.
 
 ## Development and setup

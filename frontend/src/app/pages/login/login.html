@@ -1,0 +1,59 @@
+<main class="login-shell">
+  <section class="login-card">
+    <app-brand [large]="true" />
+    <h1>Prihlásenie</h1>
+    <form (ngSubmit)="login()">
+      <div class="field">
+        <label for="email">e-mail</label
+        ><input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          [(ngModel)]="email"
+          required
+        />
+      </div>
+      <div class="field">
+        <label for="password">heslo</label
+        ><input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          [(ngModel)]="password"
+          required
+        />
+      </div>
+      <button class="login-submit" type="submit">Prihlásiť sa</button>
+    </form>
+    <button class="guest-link text-link" type="button" (click)="enter('GUEST')">
+      pokračovať ako hosť
+    </button>
+    <div class="social-login">
+      <span>pokračovať cez:</span
+      ><button type="button" aria-label="Pokračovať cez Google" (click)="social('Google')">G</button
+      ><button type="button" aria-label="Pokračovať cez Facebook" (click)="social('Facebook')">
+        f
+      </button>
+    </div>
+    <p class="notice" role="status">{{notice()}}</p>
+    <div class="demo-roles">
+      <span class="eyebrow">Vybrať rolu</span>
+
+      <label class="demo-representative-picker"
+        >Zástupca inštitúcie<select [(ngModel)]="representativeId" aria-label="REPRESENTATIVE účet">
+          @for(a of store.state().representatives;track a.id){
+          <option [value]="a.id">{{a.name|displayText}}</option>
+          }
+        </select></label
+      >
+      <div class="row wrap">
+        <button type="button" class="button" (click)="enter('USER')">USER</button
+        ><button type="button" class="button" (click)="enter('REPRESENTATIVE')">
+          REPRESENTATIVE</button
+        ><button type="button" class="button" (click)="enter('ADMIN')">ADMIN</button>
+      </div>
+    </div>
+  </section>
+</main>

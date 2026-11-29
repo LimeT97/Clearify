@@ -40,7 +40,7 @@ These versions describe the current scaffold; they are not newly selected by thi
 | Local runtime | Docker Compose, with separate frontend and backend containers |
 | Frontend serving | Nginx serves the built frontend and forwards `/api/` requests to the backend |
 
-Exact dependencies and versions belong in the build configuration and lockfile. See [setup.md](../setup.md) for setup and development instructions.
+Exact dependencies and versions belong in the build configuration and lockfile. See [getting started](../documentation/getting-started.md) for setup and development instructions.
 
 ### Project layout
 
