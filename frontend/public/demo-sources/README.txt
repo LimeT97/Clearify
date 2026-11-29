@@ -1,0 +1,1 @@
+The institution catalog contains real public names and addresses, with official source links and source-check dates. See frontend/CATALOG_SOURCES.md. Prepared procedures, reviews and accounts remain demo data; no institution has endorsed them. No legal deadlines, live opening status or distance calculation are provided.

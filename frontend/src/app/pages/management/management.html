@@ -1,0 +1,262 @@
+<section class="content-page management">
+  <div class="row between wrap">
+    <div>
+      <span class="eyebrow">{{admin?'ADMIN · PLATFORMA':'REPRESENTATIVE · INŠTITÚCIA'}}</span>
+      <h1>{{admin?'Správa Clearify':'Tvoje zdroje. Jasné informácie.'}}</h1>
+    </div>
+    <a class="button secondary" routerLink="/user/info">Pozrieť používateľský pohľad →</a>
+  </div>
+  <div class="filter-bar">
+    <label
+      >Spravovaná inštitúcia
+      <select [(ngModel)]="institutionId" (ngModelChange)="notice=''">
+        @for(i of store.visibleInstitutions();track i.id){
+        <option [value]="i.id">{{i.name}} · {{i.branch}}</option>
+        }
+      </select></label
+    ><span>{{institution?.contact}}</span>
+  </div>
+  <nav class="detail-tabs wrap" aria-label="Správa inštitúcie">
+    <button type="button" [class.selected]="tab==='sources'" (click)="tab='sources'">Zdroje</button
+    ><button type="button" [class.selected]="tab==='grill'" (click)="tab='grill'">
+      GrillMe · {{pending}}</button
+    ><button type="button" [class.selected]="tab==='procedures'" (click)="tab='procedures'">
+      Vytvoriť postup</button
+    ><button type="button" [class.selected]="tab==='reviews'" (click)="tab='reviews'">
+      Spätná väzba · {{reviews.length}}</button
+    >@if(admin){<button type="button" [class.selected]="tab==='platform'" (click)="tab='platform'">
+      Inštitúcie a účty</button
+    >}
+  </nav>
+  <p role="status" class="status-message">{{notice}}</p>
+  @if(tab==='sources'){
+  <div class="management-grid">
+    <section class="paper">
+      <h2>Pridaj zdroje, nie desiatky polí</h2>
+      <form class="stack" (ngSubmit)="addUrl()">
+        <label for="source-url">URL zdroja</label
+        ><input
+          id="source-url"
+          name="url"
+          [(ngModel)]="sourceUrl"
+          type="url"
+          placeholder="https://…"
+          required
+        /><label for="source-excerpt">Text zdroja</label
+        ><textarea
+          id="source-excerpt"
+          name="excerpt"
+          [(ngModel)]="sourceText"
+          rows="5"
+          maxlength="10000"
+          placeholder="Sem môžeš vložiť text, z ktorého pripravíme kontrolný návrh."
+        ></textarea
+        ><button class="button" type="submit" [disabled]="!sourceUrl.trim()">Pridať URL</button>
+      </form>
+      <hr />
+      <label class="file-label" for="source-file">Pridať dokument · do 2 MB</label
+      ><input
+        id="source-file"
+        type="file"
+        accept=".txt,.md,.csv,.json,.pdf,.docx"
+        (change)="file($event)"
+      />
+      <p class="small-note">
+        TXT/MD/CSV/JSON: načítanie textu. PDF/DOCX: evidencia názvu pre budúce spracovanie.
+      </p>
+    </section>
+    <section class="paper">
+      <h2>Priložené podklady</h2>
+      @for(source of sources;track source.id){
+      <article class="source-row">
+        <span class="eyebrow">{{source.kind}}</span>
+        <h3>{{source.name}}</h3>
+        <p class="small-note">Pridané {{source.addedAt|date:'dd.MM.yyyy'}}</p>
+        @if(source.text){
+        <details>
+          <summary>Zobraziť podklad</summary>
+          <p class="preserve-lines">{{source.text}}</p>
+        </details>
+        }
+      </article>
+      }@empty{
+      <p>Zatiaľ žiadny zdroj.</p>
+      }<button class="button" type="button" [disabled]="!sources.length" (click)="generate()">
+        Pripraviť profil a GrillMe →
+      </button>
+    </section>
+  </div>
+  } @if(tab==='grill'){
+  <div class="row between">
+    <h2>Potvrď, uprav alebo zamietni</h2>
+    <span class="small-note">Interné stavy · používateľ vidí zdroj a dátum</span>
+  </div>
+  @for(f of facts;track f.id){
+  <article class="paper grill-card">
+    <div class="row between wrap">
+      <h3>{{f.title}}</h3>
+      <span class="internal-state">{{f.decision}}</span>
+    </div>
+    <label [for]="'fact-'+f.id">Obsah informácie</label
+    ><textarea
+      [id]="'fact-'+f.id"
+      [ngModel]="textFor(f)"
+      (ngModelChange)="drafts[f.id]=$event"
+      rows="3"
+    ></textarea>
+    <div class="provenance"><span>Podklad: {{sourceName(f.sourceId)}}</span></div>
+    <div class="row wrap">
+      <button class="button" type="button" (click)="decide('fact',f,true)">
+        Potvrdiť / uložiť úpravu</button
+      ><button class="button danger" type="button" (click)="decide('fact',f,false)">
+        Zamietnuť</button
+      >@if(f.reviewedAt){<span class="small-note"
+        >{{f.reviewer|displayText}} · {{f.reviewedAt|date:'dd.MM.yyyy'}}</span
+      >}
+    </div>
+  </article>
+  } @for(p of procedures;track p.id){
+  <article class="paper grill-card">
+    <div class="row between wrap">
+      <h3>{{p.title}}</h3>
+      <span class="internal-state">{{p.decision}}</span>
+    </div>
+    <label [for]="'summary-'+p.id">Stručný popis</label
+    ><textarea
+      [id]="'summary-'+p.id"
+      [ngModel]="summaries[p.id]??p.summary"
+      (ngModelChange)="summaries[p.id]=$event"
+      rows="2"
+    ></textarea
+    ><label [for]="'steps-'+p.id">Kroky · jeden na riadok</label
+    ><textarea
+      [id]="'steps-'+p.id"
+      [ngModel]="textFor(p)"
+      (ngModelChange)="drafts[p.id]=$event"
+      rows="5"
+    ></textarea
+    ><label [for]="'checklist-'+p.id">Čo je dobré priniesť · jedna položka na riadok</label
+    ><textarea
+      [id]="'checklist-'+p.id"
+      [ngModel]="checklists[p.id]??p.checklist.join('\n')"
+      (ngModelChange)="checklists[p.id]=$event"
+      rows="3"
+    ></textarea>
+    <p class="small-note">Podklad: {{sourceName(p.sourceId)}}</p>
+    <div class="row wrap">
+      <button class="button" type="button" (click)="decide('procedure',p,true)">
+        Potvrdiť / uložiť úpravu</button
+      ><button class="button danger" type="button" (click)="decide('procedure',p,false)">
+        Zamietnuť</button
+      >@if(p.reviewedAt){<span class="small-note"
+        >{{p.reviewer|displayText}} · {{p.reviewedAt|date:'dd.MM.yyyy'}}</span
+      >}
+    </div>
+  </article>
+  }@if(!facts.length&&!procedures.length){
+  <div class="empty-card"><p>Najprv pridaj zdroje a priprav kontrolné návrhy.</p></div>
+  }} @if(tab==='procedures'){
+  <section class="paper narrow">
+    <span class="eyebrow">MENEJ RUČNÉHO ZADÁVANIA</span>
+    <h2>Pomenuj postup. Potom ho skontroluj.</h2>
+    <form class="stack" (ngSubmit)="generateProcedure()">
+      <label for="procedure-name">Názov postupu</label
+      ><input
+        id="procedure-name"
+        name="procedureName"
+        [(ngModel)]="procedureTitle"
+        required
+        maxlength="150"
+        placeholder="Napr. Prvá návšteva po skončení školy"
+      /><button class="button" type="submit" [disabled]="!procedureTitle.trim()||!sources.length">
+        Pripraviť návrh → GrillMe
+      </button>
+    </form>
+  </section>
+  } @if(tab==='reviews'){@for(r of reviews;track r.id){
+  <article class="paper">
+    <div class="row between wrap">
+      <h3>{{r.author|displayText}}</h3>
+      <span>{{r.subjectType==='procedure'?'POSTUP':'INŠTITÚCIA'}} · skóre {{score(r)}}</span>
+    </div>
+    <p>{{r.text}}</p>
+    <p class="small-note">
+      {{r.reported?'Nahlásený obsah · ':''}}{{r.handled?'Podnet bol posúdený.':'Čaká na
+      posúdenie.'}}
+    </p>
+    <div class="row wrap">
+      <button class="button" type="button" (click)="tab='grill'">Prejsť na opravu informácií</button
+      ><button
+        class="button secondary"
+        type="button"
+        [disabled]="r.handled"
+        (click)="store.handleReview(r.id)"
+      >
+        Označiť ako posúdené
+      </button>
+    </div>
+  </article>
+  }@empty{
+  <div class="empty-card"><p>Žiadne podnety pre túto inštitúciu.</p></div>
+  }} @if(tab==='platform'&&admin){
+  <div class="management-grid">
+    <section class="paper">
+      <h2>Pridať inštitúciu</h2>
+      <form class="stack" (ngSubmit)="addInstitution()">
+        <label for="institution-name">Názov</label
+        ><input
+          id="institution-name"
+          name="institutionName"
+          [(ngModel)]="newInstitution"
+          required
+          maxlength="150"
+        /><label for="branch-name">Pobočka</label
+        ><input
+          id="branch-name"
+          name="branchName"
+          [(ngModel)]="newBranch"
+          required
+          maxlength="150"
+        /><button
+          class="button"
+          type="submit"
+          [disabled]="!newInstitution.trim()||!newBranch.trim()"
+        >
+          Pridať inštitúciu
+        </button>
+      </form>
+    </section>
+    <section class="paper">
+      <h2>Priradiť REPRESENTATIVE</h2>
+      <p>Inštitúcia: {{institution?.name}}</p>
+      <form class="stack" (ngSubmit)="addRepresentative()">
+        <label for="representative-name">Zobrazované meno</label
+        ><input
+          id="representative-name"
+          name="representativeName"
+          [(ngModel)]="representativeName"
+          required
+          maxlength="100"
+        /><button
+          class="button"
+          type="submit"
+          [disabled]="!representativeName.trim()||!institutionId"
+        >
+          Vytvoriť a priradiť účet
+        </button>
+      </form>
+    </section>
+  </div>
+  <section class="paper">
+    <h2>Priradenia účtov</h2>
+    @for(a of store.state().representatives;track a.id){
+    <div class="source-row">
+      <strong>{{a.name|displayText}}</strong><span> · REPRESENTATIVE</span>@for(id of
+      a.institutionIds;track id){
+      <p>{{institutionName(id)}}</p>
+      }
+    </div>
+    }
+  </section>
+  }
+</section>

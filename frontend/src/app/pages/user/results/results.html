@@ -1,0 +1,81 @@
+<div class="workspace">
+  @if(chat;as c){
+  <section class="workspace-content">
+    <div class="row between wrap">
+      <div>
+        <span class="eyebrow">TVOJ ĎALŠÍ KROK</span>
+        <h1>
+          {{c.scenario==='bachelor'?'Po bakalárskom štúdiu':c.scenario==='secondary'?'Po strednej
+          škole':'Poďme upresniť problém'}}
+        </h1>
+      </div>
+    </div>
+    @if(c.scenario==='bachelor'&&c.continuing===null){
+    <div class="empty-card">
+      <h2>Najprv jedna otázka</h2>
+      <button class="button" type="button" (click)="store.chatOpen.set(true)">Otvoriť chat</button>
+      <p>
+        Pokračuješ v ďalšom štúdiu? Otvor chat vpravo dole a vyber odpoveď. Podľa nej pripravíme
+        správnu vetvu.
+      </p>
+    </div>
+    }@else if(c.scenario==='general'){
+    <div class="empty-card">
+      <h2>Potrebujeme trochu viac kontextu</h2>
+      <p>Doplň svoju situáciu v chate vpravo dole.</p>
+    </div>
+    }@else{
+    <div class="filter-bar">
+      <label>Cieľové miesto <input [(ngModel)]="location" aria-label="Cieľové miesto" /></label
+      ><button class="button secondary" type="button" [disabled]="locating" (click)="locate()">
+        {{locating?'Zisťujem polohu…':'Použiť moju polohu'}}</button
+      ><label
+        >Zoradenie
+        <select [(ngModel)]="sort">
+          <option value="relevance">Relevantnosť</option>
+          <option value="distance">Vzdialenosť</option>
+        </select></label
+      ><label class="row"
+        ><input type="checkbox" [(ngModel)]="onlyOpen" /> Iba potvrdené otvorenie</label
+      >
+    </div>
+    <p class="small-note">{{locationNotice}} Cieľové miesto sa zatiaľ neposiela do vyhľadávania.</p>
+    <section class="steps-preview" aria-label="Výsledky pre tvoju situáciu">
+      <h2>
+        {{c.scenario==='bachelor'?(c.continuing?'Pokračujem v štúdiu':'Nepokračujem v
+        štúdiu'):'Riešim situáciu po strednej škole'}}
+      </h2>
+      <div class="institution-grid">
+        @for(result of results;track result.procedure.id){
+        <a
+          class="institution-card"
+          [appInstitutionTheme]="result.institution.category"
+          [routerLink]="['/user/place',result.institution.id]"
+          [queryParams]="{chat:c.id,procedure:result.procedure.id}"
+        >
+          <span class="badge">{{result.institution.category}}</span>
+          <h2>{{result.institution.name}}</h2>
+          <p>{{result.procedure.summary}}</p>
+          <span class="card-action">Zobraziť informácie →</span>
+        </a>
+        }@empty{
+        <div class="empty-card">
+          <p>
+            {{onlyOpen?'Nemáme podklad potvrdzujúci otvorenie vhodnej pobočky. Vypni filter
+            otvorenia a pozri dostupné informácie.':'Pre túto situáciu zatiaľ nemáme dostupný
+            postup. Obráť sa na kontakt príslušnej inštitúcie.'}}
+          </p>
+        </div>
+        }
+      </div>
+    </section>
+    }
+  </section>
+  }@else{
+  <section class="workspace-content">
+    <h1>Konverzácia nie je dostupná</h1>
+    <p>Otvoriť ju môže iba príslušný účet v tomto prehliadači.</p>
+    <a class="button" routerLink="/user/ask">Začať nový chat</a>
+  </section>
+  }
+</div>
