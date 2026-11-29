@@ -125,3 +125,7 @@
   grid-column: 1 / -1;
   margin: 0;
 }
+
+.selected-procedure{outline:2px solid var(--primary-deep);outline-offset:2px}.branch-facts app-provenance{grid-column:1/-1}.branch-facts>div{display:block}
+
+.back-link{display:block;width:fit-content}.branch-facts small{overflow-wrap:anywhere}

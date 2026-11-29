@@ -29,7 +29,6 @@ export function seedState(): DemoState {
       id: 'after-secondary',
       institutionId: 'work',
       title: 'Po strednej škole: možnosti evidencie',
-      scenario: 'secondary' as const,
       summary: ACTION_COPY['after-secondary'].text,
       summarySourceId: ACTION_COPY['after-secondary'].source,
       steps: [
@@ -37,7 +36,7 @@ export function seedState(): DemoState {
         'Kontaktuj príslušnú pobočku a potvrď si podmienky evidencie pre svoju situáciu.',
         'Podľa pokynov pobočky si priprav podklady a dohodni ďalší krok.',
       ],
-      checklist: ['Doklad totožnosti – ukážka', 'Doklad o ukončení školy – ukážka'],
+      checklist: ['Doklad totožnosti', 'Doklad o ukončení školy'],
       sourceId: 'demo-source-work',
       ...approved,
     },
@@ -45,7 +44,6 @@ export function seedState(): DemoState {
       id: 'bachelor-continue',
       institutionId: 'university',
       title: 'Po bakalárovi: pokračujem v štúdiu',
-      scenario: 'bachelor-continue' as const,
       summary: ACTION_COPY['bachelor-continue'].text,
       summarySourceId: ACTION_COPY['bachelor-continue'].source,
       steps: [
@@ -54,8 +52,8 @@ export function seedState(): DemoState {
         'S poisťovňou si over svoju konkrétnu situáciu počas prechodu medzi štúdiami.',
       ],
       checklist: [
-        'Doklad o ukončení bakalárskeho štúdia – ukážka',
-        'Podklady k nadväzujúcemu štúdiu – ukážka',
+        'Doklad o ukončení bakalárskeho štúdia',
+        'Podklady k nadväzujúcemu štúdiu',
       ],
       sourceId: 'demo-source-university',
       ...approved,
@@ -64,7 +62,6 @@ export function seedState(): DemoState {
       id: 'bachelor-stop',
       institutionId: 'work',
       title: 'Po bakalárovi: nepokračujem v štúdiu',
-      scenario: 'bachelor-stop' as const,
       summary: ACTION_COPY['bachelor-stop'].text,
       summarySourceId: ACTION_COPY['bachelor-stop'].source,
       steps: [
@@ -72,7 +69,7 @@ export function seedState(): DemoState {
         'Ak zvažuješ evidenciu, over si podmienky na príslušnej pobočke.',
         'S poisťovňou si potvrď, čo zmena tvojej situácie znamená pre poistenie.',
       ],
-      checklist: ['Doklad totožnosti – ukážka', 'Doklad o ukončení štúdia – ukážka'],
+      checklist: ['Doklad totožnosti', 'Doklad o ukončení štúdia'],
       sourceId: 'demo-source-work',
       ...approved,
     },
@@ -80,14 +77,13 @@ export function seedState(): DemoState {
       id: 'insurance-check',
       institutionId: 'insurance',
       title: 'Po škole: kontakt s poisťovňou',
-      scenario: 'custom' as const,
       summary: ACTION_COPY['insurance-check'].text,
       summarySourceId: ACTION_COPY['insurance-check'].source,
       steps: [
         'Priprav si stručný opis svojej situácie po škole.',
         'Kontaktuj poisťovňu a over si, aké údaje a dokumenty potrebuje.',
       ],
-      checklist: ['Podklad k aktuálnej študijnej alebo pracovnej situácii – ukážka'],
+      checklist: ['Podklad k aktuálnej študijnej alebo pracovnej situácii'],
       sourceId: 'demo-source-insurance',
       ...approved,
     },
@@ -105,7 +101,7 @@ export function seedState(): DemoState {
       {
         id: 'review-demo',
         accountId: 'demo-other',
-        author: 'Demo návštevník',
+        author: 'Návštevník',
         subjectType: 'procedure',
         subjectId: 'after-secondary',
         text: 'Pomohlo mi rozdeliť si návštevu pobočky a otázky pre poisťovňu.',
@@ -117,7 +113,7 @@ export function seedState(): DemoState {
     representatives: [
       {
         id: 'representative-demo',
-        name: 'Demo REPRESENTATIVE',
+        name: 'Zástupca úradu práce',
         role: 'REPRESENTATIVE',
         institutionIds: ['work'],
       },

@@ -4,7 +4,7 @@
 
 This document describes the intended application, how people use it, and the proposed pages for each actor. Proposed frontend routes are separate from implemented backend endpoints. Detailed information and source rules belong in domain analysis.
 
-The current project is a runnable scaffold that checks backend availability. The route file at `src/main/java/tuke/sk/clearify/frontend/src/app/app.routes.ts` is empty, so the product pages below describe the target application rather than working routes. Sign-in and the other product APIs are not implemented yet.
+The current local application has connected Clearify routes in `src/main/java/tuke/sk/clearify/frontend/src/app/clearify.routes.ts`, streaming chat, institution details, local review revisions and feedback. Database retrieval, live web sources and real sign-in remain unconnected. See documentation/overview.md for current boundaries.
 
 ## What Clearify is for
 
@@ -40,7 +40,7 @@ Institutions contribute sources and review information through their representat
 
 ## Proposed frontend pages
 
-These paths describe the proposed navigation. They are not yet connected in the current frontend scaffold.
+These paths describe the proposed navigation. They are connected as local frontend routes; backend identity and retrieval remain incomplete.
 
 | Path | Content |
 |---|---|
@@ -174,11 +174,22 @@ These scenarios exercise the application flow; they do not require separate butt
 |---|---|---|
 | GET | `/api/status` | Returns the application name and status `UP`. |
 | GET | `/actuator/health` | Technical backend health check. |
+| POST | `/api/chat/stream` | Streaming AI response; provider credentials stay on the backend. |
 
 See [StatusController.java](src/main/java/tuke/sk/clearify/backend/StatusController.java) and [application.properties](src/main/resources/application.properties) for implementation and configuration. Startup instructions are in [getting started](documentation/getting-started.md).
 
 ### APIs not yet implemented
 
-The current project has no product endpoints for sign-in, conversations, search, institutions, sources, GrillMe, reviews, or voting. Their URLs and data contracts must be agreed with the backend implementation.
+Chat streaming is implemented. There are no persistence endpoints for accounts, saved conversations, search, institutions, sources, GrillMe, reviews or voting yet. Current management, feedback and history use local browser storage; remaining contracts must be agreed with the backend implementation.
 
 The frontend paths in this guide are not backend endpoints and do not define API contracts.
+
+
+## Current review and generation boundaries
+
+Information items display Overené/Neoverené, the actual verification date and reviewer,
+and the publication date of supporting sources when known. Upload dates are not substituted
+for publication dates. Review applies to a specific content revision; edits invalidate old approval.
+`generateProfile` currently prepares review drafts from attached source text. It does not invoke
+AI or infer profile fields. The retrieval pipeline has ordered but disabled database, document
+and web adapters. Actual retrieval and model-generated profiles remain later work.

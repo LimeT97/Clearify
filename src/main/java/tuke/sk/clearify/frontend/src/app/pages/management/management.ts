@@ -1,21 +1,24 @@
-import { DisplayText } from '../../components/display-text/display-text';
 import { Component, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { MvpStore } from '../../services/mvp.store';
+import { ClearifyStore } from '../../services/clearify.store';
 import { Fact, Procedure, Review } from '../../services/mvp.models';
 @Component({
   selector: 'app-management',
-  imports: [DisplayText, DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink],
   templateUrl: './management.html',
 })
 export class Management {
-  store = inject(MvpStore);
+  store = inject(ClearifyStore);
   institutionId = this.store.visibleInstitutions()[0]?.id || '';
   tab = 'sources';
   sourceUrl = '';
   sourceText = '';
+  sourcePublishedAt = '';
+  fields: Partial<Record<string, Fact['field']>> = {};
+  sourceSelections: Partial<Record<string,string[]>> = {};
+  wholeInstitution = false;
   procedureTitle = '';
   newInstitution = '';
   newBranch = '';
@@ -79,6 +82,7 @@ export class Management {
       'url',
       this.sourceText,
       this.sourceUrl,
+      this.sourcePublishedAt,
     );
     if (s) {
       this.sourceUrl = '';
@@ -96,10 +100,12 @@ export class Management {
       input.value = '';
       return;
     }
+    const institutionId = this.institutionId;
     const readable = /\.(txt|md|csv|json)$/i.test(f.name);
     try {
       const text = readable ? await f.text() : '';
-      this.store.addSource(this.institutionId, f.name, 'document', text);
+      const saved = this.store.addSource(institutionId, f.name, 'document', text);
+      if (!saved) { this.notice = 'Priradenie zdroja už nie je povolené.'; return; }
       this.notice = readable
         ? 'Text dokumentu bol načítaný.'
         : 'Pridaný bol názov dokumentu. Obsah PDF/DOCX momentálne nemožno spracovať.';
@@ -110,8 +116,8 @@ export class Management {
   }
   generate() {
     this.notice = this.store.generateProfile(this.institutionId)
-      ? 'Návrhy profilu, hodín a FAQ sú pripravené na kontrolu cez GrillMe.'
-      : 'Najprv priraď zdroj.';
+      ? 'Podklady sú pripravené na kontrolu. Otváracie hodiny ani FAQ neboli automaticky vymyslené.'
+      : 'Najprv pridaj zdroj s načítaným textom.';
     this.tab = 'grill';
   }
   generateProcedure() {
@@ -127,18 +133,16 @@ export class Management {
       this.notice = 'Obsah nemôže byť prázdny.';
       return;
     }
-    if (kind === 'procedure' && 'steps' in item)
-      this.store.editProcedureMeta(
-        item.id,
-        this.summaries[item.id] ?? item.summary,
-        this.checklists[item.id] ?? item.checklist.join('\n'),
-      );
-    this.store.decide(kind, item.id, approved ? 'approved' : 'rejected', text);
-    this.notice = approved
-      ? 'Zmeny boli potvrdené. Používateľský detail ich teraz zobrazuje.'
-      : 'Obsah bol zamietnutý a používateľovi sa nezobrazí.';
+    const saved = this.store.reviewContent(kind, item.id, approved ? 'approved' : 'rejected', {
+      text, ...(kind === 'fact' && 'text' in item ? { field: this.fields[item.id] ?? item.field } : {}), sourceIds: this.sourceSelections[item.id] ?? item.sourceIds ?? [item.sourceId],
+      ...(kind === 'procedure' && 'steps' in item ? {summary:this.summaries[item.id]??item.summary,
+        checklist:this.checklists[item.id]??item.checklist.join('\n')} : {}),
+    });
+    this.notice = saved ? (approved ? 'Revízia bola potvrdená a publikovaná.' : 'Informácia bola stiahnutá zo zobrazovania.')
+      : 'Obsah sa nepodarilo uložiť. Skontroluj oprávnenia a podklady.';
   }
   addInstitution() {
+
     const id = this.store.addInstitution(this.newInstitution, this.newBranch);
     if (id) {
       this.institutionId = id;
@@ -148,10 +152,16 @@ export class Management {
     }
   }
   addRepresentative() {
-    if (this.store.addRepresentative(this.representativeName, this.institutionId)) {
+    if (this.store.addRepresentative(this.representativeName, this.institutionId, this.wholeInstitution)) {
       this.representativeName = '';
       this.notice = 'REPRESENTATIVE bol vytvorený a priradený.';
     }
+  }
+  get reports() {
+    return (this.store.state().reports??[]).filter((report)=>report.contentType==='fact'
+      ? this.store.state().facts.some((item)=>item.id===report.contentId&&item.institutionId===this.institutionId)
+      : report.contentType==='procedure' ? this.procedures.some((item)=>item.id===report.contentId)
+      : this.reviews.some((item)=>item.id===report.contentId));
   }
   score(review: Review) {
     return Object.values(review.votes).reduce((a, b) => a + b, 0);
