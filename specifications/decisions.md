@@ -1,6 +1,6 @@
 # Decisions
 
-This file records MVP scope and technical choices. Detailed system behavior belongs in domain analysis. Existing configuration is distinguished from choices that still need agreement.
+This file records the approved MVP scope and technical choices. The MVP decisions and approved domain specifications are the primary sources of truth. The domain specifications define detailed behavior. Post-MVP ideas are labeled separately. [Domain specifications](./domain-analysis.md)
 
 ## MVP scope
 
@@ -24,6 +24,42 @@ Guest describes access without signing in, rather than a fourth account role. De
 ### Required presentation outcomes
 
 - **Implement the live demonstration flows — Present working functionality to the product owner.** Deliver the complete secondary-school and bachelor's-degree scenarios described in [Planned live demonstrations](../application-guide.md#planned-live-demonstrations), including the distinct paths for continuing and not continuing studies.
+
+### Representative custom content
+
+- **Provide custom steps and procedures through TXT or DOCX uploads — Keep custom content in the source-file preparation and review flow.** When a representative wants to specify a custom step or procedure, notify them that they must upload a `.txt` or `.docx` file. Do not provide a direct input field for writing that custom content. The upload is source material, not automatic approval; detailed handling belongs to [Sources](./domains/sources/processes.md), Knowledge and Procedures, and GrillMe.
+
+### Knowledge freshness
+
+- **Use an ADMIN-controlled global default with optional institution overrides — Resolve one effective freshness interval without copying configuration per knowledge item.** The initial interval is one calendar month; preserve policy versions and apply changes at the next evaluation.
+- **Calculate expiry by calendar month with month-end clamping — Keep monthly verification predictable across unequal month lengths.** At date granularity use the actual verification date and current UTC date. Expiry marks information not currently verified while retaining its actual last verification date, approval history, and visibility. See [freshness policy](./domains/knowledge-and-procedures/database.md#freshness_policy); expiry does not alter the immediate upload GrillMe gate.
+
+### MVP sign-in and feedback
+
+- **Use email and password with pre-created demo user accounts — Keep sign-in small for the MVP.** Representative provisioning remains part of institution onboarding and branch delegation. Plan Google (Gmail) and Facebook sign-in for a later increment.
+- **Use Recommend / Don’t recommend for ratings — Make the first feedback action quick.** Keep institution and procedure ratings separate. A procedure rating can lead into a short guided written review. Votes on written reviews measure the review separately.
+
+## Post-MVP user engagement
+
+Námety na prezentáciu celého projektu. Termín, presné znenie a realizácia zostávajú otvorené.
+
+### Aktívny engagement
+
+- **Pozvánka po plánovanej návšteve — Požiadať o spätnú väzbu v čase, keď si používateľ návštevu ešte pamätá.** Z otázok v chate odhadnúť plánovaný termín návštevy. O X dní po ňom poslať e-mail. Ak používateľ recenziu neodošle, poslať pripomienku, najviac však tri žiadosti celkovo vrátane prvej. Po odoslaní recenzie pripomienky zastaviť.
+- **Odporúčam / Neodporúčam priamo v e-maile — Začať jedným kliknutím, podobne ako pri rýchlom hodnotení na Allegre.** Kliknutie otvorí stránku s predvolenou voľbou, ktorú môže používateľ zmeniť. Stránka potom spustí podrobnejšiu recenziu s krátkymi doplňujúcimi otázkami.
+- **Empatická výzva — Povzbudiť človeka, aby opísal nepríjemnú skúsenosť.** Pracovný nápad „Vaša návšteva bola nanič, však?“ vychádza z odhadu pravdepodobnosti návštevy.
+- **Predvyplnená recenzia — Znížiť námahu pri písaní.** Ponúknuť upraviteľný návrh a nechať používateľa potvrdiť, upraviť alebo odmietnuť jeho znenie.
+- **Užitočnosť prečítanej recenzie — Získať spätnú väzbu aj od čitateľov.** Opýtať sa „Pomohla vám táto recenzia?“
+- **Výzva s vysvetlením prínosu — Ukázať, komu spätná väzba pomôže.** Príklad znenia „Vaša recenzia nám veľmi pomôže.“
+- **Otázky na webe pre pravidelných používateľov — Získať krátke potvrdenie o mieste alebo skúsenosti.** Napríklad „Je tento objekt ešte na mieste?“ alebo „Je tam stále dlhá čakacia doba?“ Kontext môže doplniť skutočný súhrn hodnotení, napríklad „99 % odporúča“.
+
+### Pasívny engagement
+
+- **Karma a hlasy pri recenziách — Ukázať, ako komunita reaguje na príspevky.** Zobraziť upvotes, downvotes a základnú karmu autora.
+- **Podiel odporúčaní a počet recenzií — Dať percentu kontext.** Príklad „90 % odporúča“ spolu s počtom recenzií.
+- **Rozdielne skúsenosti v komentároch — Pomôcť čitateľom všimnúť si rozpory.** Zvýrazniť, kde sa hodnotenia alebo komentáre rozchádzajú.
+
+Základné hlasovanie a karma patria do samostatného MVP rozsahu spätnej väzby. Rozšírené výzvy, e-maily, súhrny a práca s rozpormi sú námety na neskôr.
 
 ## Technical decisions
 

@@ -1,8 +1,8 @@
 # Situation Guidance — Model
 
-**Status:** Class model and combined workflow steps 4–6 approved. The two class views and three sequence diagrams cover SG-01, SG-02, and SG-03. Storage is defined in database.md. Cross-domain contracts remain pending specification with their owners.
+**Status:** Done for the approved MVP specification. Two class views and three sequences cover SG-01 through SG-03. The model links to the approved owner contracts. Runtime integration remains pending.
 
-**Verification:** Both class diagrams and all three sequence diagrams were rendered and visually reviewed. The updated SG-02 contact branches were rerendered and reviewed; all 27 process acceptance examples are covered by this model and the logical database design. Cross-domain references link the approved Institutions and Branches specification; remaining owner contracts are pending. No implementation or database execution is established by these diagrams.
+**Verification:** All five diagrams were rendered and visually reviewed, including the updated SG-02 contact branches. The model and logical database design cover all 29 process acceptance examples. Cross-domain references point to the approved owner specifications.
 
 [Domain map](../../domain-analysis.md) · [Processes](./processes.md) · [Database](./database.md)
 
@@ -97,6 +97,8 @@ classDiagram
 - GuidanceChangeNotice uses the earlier guidance and its information references to identify content that has since been corrected or rejected.
 
 ## Sequence diagrams
+
+Current guidance and history use the actual last verification date while showing current freshness separately under SG-R03 and SG-R04. [KP-04](../knowledge-and-procedures/model.md#kp-04--maintain-revisions-and-freshness) supplies freshness and change markers. Situation Guidance owns the historical display and notices.
 
 These are domain interactions, not HTTP endpoint definitions or a deployment design. Knowledge and Procedures owns the source-selection policy; Sources owns retrieval. Review outcomes are read from their owning domain and are never approved by Situation Guidance.
 
@@ -286,13 +288,13 @@ Current information and review lookups do not rewrite historical messages or cap
 
 | Owning domain | Concepts referenced here |
 |---|---|
-| [Identity and Access](../identity-and-access/model.md) | Account identity; sign-in and role definitions remain external. |
+| [IA-01](../identity-and-access/processes.md#ia-01--sign-in-and-identify-the-current-account) | Account identity; sign-in and role definitions remain external. |
 | [Institutions and Branches](../institutions-and-branches/model.md#class-diagram) | Approved Institution and Branch concepts, locations, parent membership, and assignment scope obtained through [IB-05](../institutions-and-branches/processes.md#ib-05--obtain-institution-and-branch-records). |
-| [Knowledge and Procedures](../knowledge-and-procedures/model.md) | Reusable information, baseline procedures and checklists, sourced contact content and references, source-selection and freshness policies. |
-| [Sources](../sources/model.md) | Source identities, origin, and source dates. |
-| [Information Review](../information-review/model.md) | Review outcomes, reviewer, and verification dates. |
-| [Feedback and Reputation](../feedback-and-reputation/model.md) | Reviews, ratings, votes, and reports; these are outside the class views. |
+| [KP-03](../knowledge-and-procedures/model.md#kp-03--supply-applicable-knowledge) and [KP-04](../knowledge-and-procedures/model.md#kp-04--maintain-revisions-and-freshness) | Reusable information, baseline procedures and checklists, sourced contact content and references, source-selection and freshness policies. |
+| [Sources](../sources/model.md#class-diagrams) | Source, SourceRevision, and derived SourceAttribution from SRC-03; retained originals, source dates, and restricted/public evidence delivery. |
+| [IR-02](../information-review/processes.md#ir-02--review-a-reusable-claim-or-procedure) | Authoritative outcomes for exact revisions, with reviewer and actual decision date. Review reads in the sequences represent this dependency. Knowledge and Procedures supplies the current verification status and content change markers. |
+| [FR-01](../feedback-and-reputation/processes.md#fr-01--rate-a-target-and-optionally-review-a-procedure) and [FR-02](../feedback-and-reputation/processes.md#fr-02--vote-on-a-review-or-report-content) | Reviews, ratings, votes, and reports; these are outside the class views. |
 
-Institutions and Branches has an approved model and logical storage. The other five domains' detailed models are not yet specified. This diagram does not select external identifier formats or complete their integration contracts. A conceptual class does not imply a database table, service deployment, or specific persistence technology.
+Institutions and Branches and Sources have approved models and logical storage. The other four domains' detailed models are not yet specified. InformationReference preserves the exact supplied Source/SourceRevision references without owning those records. Public source attribution uses Sources' permitted representation; internal evidence is presented as the source name marked "internal file", with its file, precise citation, and URL withheld in both new answers and saved-history presentation. Stored messages/evidence are not rewritten to achieve that presentation. This diagram does not select external identifier formats or complete the integration contracts. A conceptual class does not imply a database table, service deployment, or specific persistence technology.
 
 The [database design](./database.md) implements the approved ownership and storage requirements logically, without selecting a database product. Workflow steps 4–6 were approved together. Physical migrations, provider integration, and the owning domains' internal contracts are not implemented by these documents.

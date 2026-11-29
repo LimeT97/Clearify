@@ -1,8 +1,8 @@
 # Situation Guidance — Database
 
-**Status:** Logical storage design approved with workflow steps 4–6. No database product, physical migration, or runtime implementation is selected by this document. Cross-domain contracts and provider/backup retention remain open.
+**Status:** Done for the approved MVP logical storage design. Physical persistence, runtime integration, and provider and backup retention remain open.
 
-**Verification:** All three ER views were rendered and visually reviewed. Their entities match all 13 table definitions. Workflow steps 7 and 8 checked the 27 acceptance examples, rule coverage, ownership, local links, and cross-domain references, including the approved last-resort contact rule. These are specification checks, not executed database or application tests.
+**Verification:** All three ER views were rendered and visually reviewed. Their entities match all 13 table definitions. Workflow steps 7 and 8 checked the 29 acceptance examples, rule coverage, ownership, local links, and cross-domain references, including the approved last-resort contact rule. These are specification checks, not executed database or application tests.
 
 [Domain map](../../domain-analysis.md) · [Processes](./processes.md) · [Model and sequences](./model.md)
 
@@ -56,6 +56,8 @@ erDiagram
         id conversation_id FK
         ref external_content_ref
         text content_revision
+        ref source_ref
+        ref source_revision_ref
     }
     guidance_change_notice {
         id id PK
@@ -145,6 +147,8 @@ erDiagram
         id conversation_id FK
         ref external_content_ref
         text content_revision
+        ref source_ref
+        ref source_revision_ref
         text review_revision
         date publication_date
         date verification_date
@@ -340,6 +344,7 @@ Each contact row requires at least one same-conversation `guidance_evidence` lin
 | `external_content_ref` | Stable reference to the information used. | Required external reference; concrete owner format remains pending. |
 | `content_revision` | Content revision used by the answer. | Required owner-supplied marker; concrete contract remains pending. |
 | `source_ref` | Source identity where one exists. | Optional external reference. |
+| `source_revision_ref` | Exact captured material revision where supplied by Sources through Knowledge and Procedures. | Optional external reference to source_revision.id; requires source_ref and matching revision ownership. |
 | `origin` | Supplied origin of the information. | Required; approval without a public URL must retain its supplied origin. |
 | `source_url` | Public source URL where available. | Optional. |
 | `publication_date` | Supplied publication date. | Optional; preserve supplied precision. |
@@ -349,7 +354,11 @@ Each contact row requires at least one same-conversation `guidance_evidence` lin
 | `review_revision` | Review-state marker used with the historical answer. | Required owner-supplied marker; concrete contract remains pending. |
 | `captured_at` | Time this historical reference was captured. | Required; never displayed as a substitute verification/publication date. |
 
-Historical references are snapshots, not mutable current-review records. Missing dates remain missing. Display uses SG-R03 and SG-R04: actual verification date when verified, otherwise publication date; when neither exists, an unknown-date indication and verification warning. Source and review lookup failures must not fabricate missing metadata or approval.
+Historical references are snapshots, not mutable current-review records. Preserve the exact Source/SourceRevision pair supplied for new source-backed evidence and validate revision ownership against [Sources storage](../sources/database.md#source_revision). Existing snapshots without that reference and source-free approvals may leave source_revision_ref absent; never invent it from the current latest revision. The logical references do not require a cross-domain physical foreign key before integration design is agreed.
+
+Current and historical display uses SG-R03 and SG-R04. Show the actual last verification date when known, including after expiry. Use the publication date if no actual verification date is known and show an unknown-date notice if neither is known. Show current verification separately using [freshness_policy](../knowledge-and-procedures/database.md#freshness_policy). Source and review lookup failures must not fabricate missing metadata or approval.
+
+Apply [SRC-R15/SRC-R16](../sources/processes.md#src-03--process-and-supply-source-material) to answer and saved-history presentation. Public attribution for internal material contains only its name and "internal file" label; source_url is not populated with an internal URL in a public-facing snapshot, and protected file locations/precise citations/full provenance remain with Sources. Internal coordination references are not public attribution fields. Existing stored evidence or message text is retained, but restricted links/citations must be withheld from the returned public presentation rather than exposing raw snapshots or rewriting the stored originals. Unavailable classification/access checks do not authorize disclosure. This requirement also applies to structured evidence payloads and historical message rendering, not just visible citation buttons.
 
 ### guidance_evidence
 
@@ -456,7 +465,7 @@ Backup cleanup, temporary guest-session retention, external-provider retention, 
 
 ### Specification consistency review
 
-The workflow step-7 walkthrough checked all 27 approved acceptance examples across the processes, class/sequence views, and logical storage. The mappings below record design coverage, not successful execution of application or database tests.
+The workflow step-7 walkthrough checked all 29 approved acceptance examples across the processes, class/sequence views, and logical storage. The mappings below record design coverage, not successful execution of application or database tests.
 
 | Scenario | Model/sequence coverage | Storage/enforcement coverage |
 |---|---|---|
@@ -481,6 +490,8 @@ The workflow step-7 walkthrough checked all 27 approved acceptance examples acro
 | SG-02-A11 | SG-02 possible-contact branch when no relevant verified contacts exist. | Evidence-linked possible contacts, relevance explanations, and explicit unconfirmed wording in the stored answer. |
 | SG-02-A12 | SG-02 usable-answer branch. | T2 gives sourced guidance without invoking the last-resort contact fallback. |
 | SG-02-A13 | SG-02 no-traceable-contact branch. | Store the explained limitation without inventing a contact row or evidence. |
+| SG-02-A14 | InformationReference and SourceAttribution boundary. | Public current/history output applies SRC-R15/SRC-R16 while stored messages/evidence remain intact. |
+| SG-02-A15 | Exact source/revision reference. | Optional source_revision_ref requires matching source_ref; no substitution of the latest revision or cross-source pair. |
 | SG-03-A01 | Restored historical messages and SituationContext. | Owner-filtered saved records and ordered Messages. |
 | SG-03-A02 | Wrong-owner branch before private history is returned. | Identity-backed owner check; role privileges do not override it. |
 | SG-03-A03 | Current content lookup and GuidanceChangeNotice. | Append notice/message links under T3 without changing historical snapshots. |
@@ -494,13 +505,13 @@ The transaction walkthrough also checked duplicate-request handling, a context c
 
 | Dependency | Contract needed | Current status |
 |---|---|---|
-| [Identity and Access](../identity-and-access/processes.md) | Stable authenticated Account identity for owner-filtered operations; roles do not override ownership. | Required by this domain; owning specification is empty. |
+| [IA-01](../identity-and-access/processes.md#ia-01--sign-in-and-identify-the-current-account) | Stable authenticated [Account](../identity-and-access/database.md#account) identity for owner-filtered operations. | Situation Guidance checks ownership for every role. |
 | [Institutions and Branches — IB-05](../institutions-and-branches/processes.md#ib-05--obtain-institution-and-branch-records) | Stable institution/branch references, actual parent membership, and organizational location. | Approved [institution](../institutions-and-branches/database.md#institution) and [branch](../institutions-and-branches/database.md#branch) definitions; physical reference representation and integration remain open. |
-| [Knowledge and Procedures](../knowledge-and-procedures/processes.md) | Reusable-content/baseline references, content revisions, source-selection/freshness behavior, sourced contact content with supporting references, and related-subject matching. | Owner specification is empty. SG-R20 defines the last-resort trigger and verified-contact preference; adding/finding a contact does not approve it. |
-| [Sources](../sources/processes.md) | Retrieved content with origin and source dates, including explicit absence of a known date. | Required through the Knowledge boundary; owning specification is empty. |
-| [Information Review](../information-review/processes.md) | Current outcomes, actual verification dates/reviewer references, change markers, and the consistency mechanism for a review change racing with new guidance. | Required by this domain; owning specification is empty. |
-| [Feedback and Reputation](../feedback-and-reputation/processes.md) | Its own review/vote/report rules and any non-private extracted review request contract. | Outside this schema; owning specification is empty. |
+| [KP-03](../knowledge-and-procedures/model.md#kp-03--supply-applicable-knowledge) and [KP-04](../knowledge-and-procedures/model.md#kp-04--maintain-revisions-and-freshness) | Reusable-content/baseline references, content revisions, source-selection/freshness behavior, sourced contact content with supporting references, and related-subject matching. | Reuse [knowledge_item](../knowledge-and-procedures/database.md#knowledge_item) and [knowledge_revision](../knowledge-and-procedures/database.md#knowledge_revision) for supplied reusable content and baseline references. SG-R20 defines the last-resort trigger and verified-contact preference; adding/finding a contact does not approve it. |
+| [Sources — SRC-02/SRC-03](../sources/processes.md#src-03--process-and-supply-source-material) | Retrieved material, exact source/revision identity, source dates, and restricted/public attribution. | Approved [source](../sources/database.md#source) and [source_revision](../sources/database.md#source_revision) definitions, plus [processing_result](../sources/database.md#processing_result); delivery is through Knowledge and Procedures. Physical integration remains open. |
+| [IR-02](../information-review/processes.md#ir-02--review-a-reusable-claim-or-procedure) | Authoritative outcome, reviewer, and actual verification date. | Reuse the [review decision](../information-review/database.md#review_decision) identity via Knowledge and Procedures, which supplies current freshness and change markers. Guidance retains its own snapshots and notices. Physical consistency during concurrent changes remains an integration contract. |
+| [FR-02](../feedback-and-reputation/processes.md#fr-02--vote-on-a-review-or-report-content) | Manual reports carry the affected content reference and reason. | Feedback owns reports. Private conversation data stays within Situation Guidance. |
 
 No external owner schema or provider choice is established by these requirements. Physical SQL types, migrations, transaction/isolation syntax, indexes, temporary session implementation, backup cleanup, and provider retention need implementation design after the relevant choices and contracts are agreed. No executable SQL, database concurrency test, or deployed storage is provided by this document.
 
-**Cross-domain review:** Workflow step 8 links approved IB-05, the Institution/Branch model, and the institution/branch table definitions. Sourced contacts are obtained through Knowledge and Procedures, review outcomes through Information Review, and retrieval through Sources; Institutions and Branches supplies organizational identities and membership. Its definitions are reused rather than duplicated here. The other five domains' 15 specification files are empty; their contracts remain pending. The approved SG-R20 clarification adds no table or ER relationship: existing contact evidence and captured review/source information support last-resort verified contacts and unconfirmed possible contacts. No implementation or completed external integration is established by this review.
+**Cross-domain review:** Workflow step 8 links IB-05 and its organization definitions, plus SRC-02/SRC-03, Source/SourceRevision/SourceAttribution, and source/revision/processing storage. Sourced contacts remain with Knowledge and Procedures, review outcomes with Information Review, and retrieval/provenance with Sources. Exact source_revision_ref records evidence without duplicating it here. Ordinary guidance must exclude unadmitted uploaded-file revisions under SRC-R06; public projection of admitted internal evidence applies to current answers/history. Knowledge and Procedures supplies reusable revisions and freshness/change metadata under [KP-03](../knowledge-and-procedures/model.md#kp-03--supply-applicable-knowledge) and [KP-04](../knowledge-and-procedures/model.md#kp-04--maintain-revisions-and-freshness). The account, review, and feedback contracts above are approved. Physical owner integrations remain pending.
