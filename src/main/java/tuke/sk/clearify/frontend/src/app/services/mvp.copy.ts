@@ -1,4 +1,4 @@
-import { DemoState, Source } from './mvp.models';
+import { Source } from './mvp.models';
 export const ACTION_COPY = {
   'after-secondary': {
     old: 'Zisti, aký postup zodpovedá tvojim ďalším plánom.',
@@ -50,18 +50,3 @@ export const ACTION_SOURCES: Source[] = [
     addedAt: '2026-11-29T00:00:00.000Z',
   },
 ];
-export function refreshActionCopy(state: DemoState): DemoState {
-  return {
-    ...state,
-    sources: [
-      ...state.sources,
-      ...ACTION_SOURCES.filter((source) => !state.sources.some((s) => s.id === source.id)),
-    ],
-    procedures: state.procedures.map((p) => {
-      const copy = ACTION_COPY[p.id as keyof typeof ACTION_COPY];
-      return copy && p.summary === copy.old
-        ? { ...p, summary: copy.text, summarySourceId: copy.source }
-        : p;
-    }),
-  };
-}

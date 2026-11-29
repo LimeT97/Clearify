@@ -1,4 +1,4 @@
-package tuke.sk.clearify;
+package tuke.sk.clearify.backend;
 
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;

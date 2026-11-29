@@ -47,7 +47,7 @@ remains tracked as the template.
 | --- | --- | --- |
 | `FRONTEND_PORT` | `8080` | Host port for the web application; bound to localhost. |
 | `BACKEND_PORT` | `8081` | Host port for direct backend access; bound to localhost. |
-| `APP_NAME` | `Clearify` | Backend application name, also displayed by the frontend. |
+| `APP_NAME` | `Clearify` | Backend application name returned by `/api/status`. |
 | `EXTERNAL_API_KEY` | empty | Reserved for a future backend API integration; currently unused and optional. |
 | `CLEARIFY_AI_BASE_URL` | empty | Provider base URL ending in `/v1`; required for AI chat. |
 | `CLEARIFY_AI_API_KEY` | empty | Backend-only provider key; required for AI chat. |
@@ -62,7 +62,7 @@ Place real integration keys only in `.env`, for example:
 
 ```dotenv
 # Example syntax only; replace with your own value in .env.
-EXTERNAL_API_KEY='your-local-key'
+CLEARIFY_AI_API_KEY='your-local-key'
 ```
 
 Single quotes preserve literal `$` and `#` characters. Do not send keys in chat,
@@ -137,9 +137,9 @@ unchanged.
 | Maven | `3.9.16`, pinned with a SHA-256 checksum in `.mvn/wrapper/maven-wrapper.properties`. |
 | Maven Wrapper | Official Apache `3.3.4` scripts and wrapper JAR, distribution type `bin`. |
 | Spring Boot | `4.2.0` parent in `pom.xml`; it also manages backend dependency and Maven plugin versions. |
-| Node.js | `24.22.3`, pinned in `src/main/java/tuke/sk/clearify/frontend/Dockerfile` and `.nvmrc`; the current frontend manifest has no engine pin. |
-| npm | `11.19.0`, installed by `src/main/java/tuke/sk/clearify/frontend/Dockerfile`; the current frontend manifest has no npm version pin. |
-| Angular / CLI / build tools | `^21.0.0` in `src/main/java/tuke/sk/clearify/frontend/package.json`; exact resolutions are in the lockfile. The earlier recorded 22.3.0 baseline needs reconciliation. |
+| Node.js | `24.22.3`, pinned in `src/main/java/tuke/sk/clearify/frontend/Dockerfile` and `.nvmrc`; the Docker image and .nvmrc are the shared runtime pin; local package engines allow compatible newer runtimes. |
+| npm | `11.19.0`, installed by `src/main/java/tuke/sk/clearify/frontend/Dockerfile`; also recorded in packageManager; local engines require a compatible npm version. |
+| Angular / CLI / build tools | `^21.0.0` in `src/main/java/tuke/sk/clearify/frontend/package.json`; exact resolutions are in the lockfile. Angular 21 is the retained implementation baseline; the historical 22.3.0 scaffold baseline is superseded. |
 | TypeScript | `~5.9.3` in `src/main/java/tuke/sk/clearify/frontend/package.json`; exact resolution is in the lockfile. |
 | Frontend transitive dependencies | Exact resolutions and integrity hashes in `src/main/java/tuke/sk/clearify/frontend/package-lock.json`. |
 | Nginx | Manifest digest pinned in `src/main/java/tuke/sk/clearify/frontend/Dockerfile`; the digest fixes the image even if its tag changes. |
@@ -268,7 +268,7 @@ For [development without Docker](#optional-builds-and-development-without-docker
 }
 ```
 
-Only `user` and `assistant` roles are accepted from the client. Maximum 12 messages, 4000 characters per message, 2000 characters of context and 20000 characters overall. The frontend sends the initial question plus recent turns within its smaller context budget. Context is treated as untrusted navigation data, not an approved source.
+Only `user` and `assistant` roles are accepted from the client. Maximum 12 messages, 4000 characters per message, 16000 characters of context and 40000 characters overall. The frontend sends all user circumstances and important details separately from the six recent dialogue messages, without prefix truncation. If the explicit budget is exceeded, it reports the limit without deleting history. Context is treated as untrusted navigation data, not an approved source.
 
 Successful responses are `text/event-stream` with JSON data:
 
@@ -291,3 +291,22 @@ npm run build
 ```
 
 Integration tests use a local HTTP provider with a fake key. They exercise streaming, hidden reasoning, credentials isolation, input validation, upstream errors, truncated output and a stalled-body deadline. Frontend tests exercise UTF-8 chunk boundaries, terminal events, persistence, errors and duplicate-send prevention. They do not contact the hackathon service.
+
+
+## Current application and verification
+
+The previous empty-route and missing-feedback blockers are repaired. Clearify routing lives in
+`src/main/java/tuke/sk/clearify/frontend/src/app/clearify.routes.ts`. The obsolete root frontend is removed.
+Use the named pages documented in the frontend README. Guest access works without backend identity;
+role selection remains local demonstration access, not authentication.
+
+From the only frontend directory, `npm run test:e2e` builds the application and checks
+guest → question → results → refresh → institution → selected procedure → follow-up,
+plus incomplete-output isolation and mobile overflow. It uses Playwright with headless Edge on Windows
+(or Chromium elsewhere) and a simulated SSE provider; no real key is required. On systems without a
+browser, run `npx playwright install chromium`. Choose an installed channel with `CLEARIFY_BROWSER_CHANNEL`.
+
+The frontend Docker build now copies public assets as well as application source. Database and
+real retrieval remain disabled. No secrets are changed by this cleanup.
+
+The complete frontend verification command is `npm run verify` (tests + production build + browser flow).

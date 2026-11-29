@@ -4,6 +4,24 @@
 
 Entries explain meaningful changes and their reasons. Git preserves exact file versions. This record starts with the current specification increment; it does not reconstruct earlier project history.
 
+## 2026-11-29 — Ignore generated and local artifacts
+
+- **Changed and reason** — Consolidated root ignore rules for build output, dependency/tool caches, browser reports, coverage, credentials, local database binaries, logs and editor state. Removed the AGENTS.md ignore pattern so shared project rules remain versioned. Source, documentation, lockfiles, SQL and Maven Wrapper remain included.
+- **Verification** — Git check-ignore confirmed 10 generated/private sample paths are ignored and 11 required paths remain included. No already tracked files match the ignore rules. Diff whitespace check passed. No index removal, commit or push was performed.
+- **Recovery** — **Uncommitted.** Reverse only this ignore update and its changelog entry; no application or external state changed.
+
+## 2026-11-29 — Repair Clearify flows, content revisions and project structure
+
+**Status:** Uncommitted.
+
+- **Approved scope and reason** — Applied the user's audit corrections before database work: one frontend, named Clearify routes/pages, replacement feedback component, durable streaming messages, latest complete result, selected-procedure context, truthful source metadata, revision-bound reviews, branch contact projections, bounded votes, content reports and organization/branch assignment scopes.
+- **Structure** — Removed the obsolete root frontend after recovering its useful design; stopped only the old dev-server process holding that tree. Removed obsolete numbered page folders, empty app.routes/reviews placeholders, unused source data, dead CSS/configuration and the content-rewriting pipe. Preserved original tests and their compatibility store export. The empty historical Clownphish test remains because changes to existing tests require separate approval.
+- **Content** — Source drafts use all usable texts, not the first attachment; empty URL/PDF metadata does not count as ready. `generateProfile` prepares review drafts and does not call AI or fabricate hours/FAQ. Content changes and review decisions commit once, carrying source references, revision, reviewer account ID and history. Public origin and verification are separate; unknown source publication dates remain unknown. The user's newer verification-tag instruction supersedes the older UI preference.
+- **Backend** — Separated model adapter, orchestration, preparation, SSE transport and injected infrastructure. Added ordered retrieval ports for database, supplied sources and web; all real adapters remain disabled. No database, scraping or external source processing was implemented. Aligned Java paths/packages while preserving root component scanning.
+- **Documentation** — Refreshed root/frontend READMEs, overview, guide and getting-started. Retained Angular 21 as the current implementation baseline. AGENTS.md was explicitly left unchanged at the user's request. Specifications and legacy clarifications were not edited. `.env` was not read or modified.
+- **Verification** — 14 backend tests and 40 frontend tests passed. Production Angular build passed without warnings. The repeatable headless Edge flow passed: guest → question → results → refresh → institution → selected procedure → follow-up; incomplete results stayed separate, and desktop/mobile overflow checks passed. Desktop/mobile screenshots were inspected. Docker Compose rebuilt successfully using the pinned runtimes, reran backend verification, and both containers became healthy. Frontend /user/ask and proxied /api/status returned HTTP 200. Git diff whitespace checks passed. Original tests, AGENTS.md, specifications and legacy clarifications are unchanged. Browser/provider tests use simulated SSE; real model compatibility/latency was not retested.
+- **Recovery** — Reverse only this uncommitted increment's diff, preserving unrelated work and local `.env`. Browser storage migration retains the old localStorage key and original chats; export local data before downgrading to older clients because new revision/history fields are not understood there. No database or external-state rollback is required. Local dev server now uses the single frontend directory.
+
 ## 2026-11-29 — Document frontend structure and current wiring gaps
 
 - **Changed and reason** — Replaced duplicate and outdated frontend README sections with the actual folder structure, linked implementation entry files, setup/test commands, integration boundaries, and catalog provenance explanation. Corrected the frontend path in the root project router. Explicitly documented the empty route definitions, login, and layout files so existing components are not mistaken for working routes. No application files or catalog sources were changed.

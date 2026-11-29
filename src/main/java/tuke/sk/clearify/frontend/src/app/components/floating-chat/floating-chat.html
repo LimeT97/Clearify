@@ -1,148 +1,27 @@
-@if(visible()){ @if(store.chatOpen()){
-<section
-  class="chat-window"
-  id="clearify-chat-window"
-  role="dialog"
-  aria-label="Konverzácia s Clearify"
-  (keydown.escape)="close()"
->
-  <header class="chat-header">
-    <span class="chat-avatar" aria-hidden="true"
-      ><svg viewBox="0 0 24 24">
-        <path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-10a9 9 0 0 1 18 0Z" />
-        <path d="M7 11h.01M11 11h.01M15 11h.01" /></svg
-    ></span>
-    <div class="chat-heading">
-      <h2>Clearify</h2>
-      <span>Poďme nájsť tvoj ďalší krok</span>
-    </div>
-    <button
-      class="icon-button"
-      type="button"
-      (click)="historyOpen.set(!historyOpen())"
-      [attr.aria-expanded]="historyOpen()"
-      aria-label="História chatov"
-      title="História chatov"
-    >
-      <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7M12 7v5l3 2" /></svg>
-    </button>
-    <button
-      class="icon-button"
-      type="button"
-      (click)="close()"
-      aria-label="Zavrieť chat"
-      title="Zavrieť chat"
-    >
-      <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
-    </button>
-  </header>
-  @if(historyOpen()){
-  <section class="chat-history">
-    <div class="history-title">
-      <h3>Tvoje konverzácie</h3>
-      <button type="button" (click)="startNew()">＋ Nový chat</button>
-    </div>
-    @for(c of store.chats();track c.id){<button
-      class="history-item"
-      type="button"
-      [class.current]="chat()?.id===c.id"
-      (click)="resume(c.id)"
-    >
-      <span>{{c.title}}</span><small>{{c.messages.length}} správ</small></button
-    >}@empty{
-    <p>Zatiaľ tu nemáš žiadny rozhovor.</p>
-    }
-  </section>
-  }@else{
-  <div class="conversation-context">
-    <span>{{place()?'Práve riešime pobočku':'Tvoja konverzácia'}}</span
-    ><strong>{{place()?.name || chat()?.title || 'S čím ti môžeme pomôcť?'}}</strong>
-  </div>
-  <div
-    #messageList
-    class="messages"
-    role="log"
-    aria-label="Správy konverzácie"
-    aria-live="polite"
-    aria-relevant="additions text"
-  >
-    @if(chat();as c){@for(message of c.messages;track message.id){
-    <article class="message-row" [class.mine]="message.role==='user'">
-      <div class="bubble">
-        <span class="message-author">{{message.role==='user'?'Ty':'Clearify'}}</span>
-        <p>{{message.text || (store.chatBusy()[c.id] ? 'Pripravujem odpoveď…' : 'Odpoveď nie je dostupná.')}}</p>
-        @if(message.failed && message.text){<small>Odpoveď nie je dokončená.</small>}
-      </div>
-    </article>
-    }} @else{
-    <article class="message-row">
-      <div class="bubble">
-        <span class="message-author">Clearify</span>
-        <p>
-          Ahoj! Opíš, čo potrebuješ vybaviť. Môžeme začať napríklad situáciou po strednej škole
-          alebo po bakalárskom štúdiu.
-        </p>
-      </div>
-    </article>
-    }
-  </div>
-  @if(needsClarification()){
-  <div class="quick-replies" aria-label="Pokračovanie v štúdiu">
-    <button type="button" (click)="choose(true)">Pokračujem</button
-    ><button type="button" (click)="choose(false)">Nepokračujem</button>
-  </div>
-  }
-  @if(chat();as c){
-    @if(store.chatErrors()[c.id]){<p class="chat-error" role="alert">{{store.chatErrors()[c.id]}}</p>}
-    @if(store.chatBusy()[c.id]){<button class="text-link chat-stop" type="button" (click)="store.stopChat(c.id)">Zastaviť odpoveď</button>}
-  }
-  <form class="composer" (ngSubmit)="send()">
-    <label class="sr-only" for="chat-message">Napíš správu</label
-    ><textarea
-      #composer
-      id="chat-message"
-      name="chatMessage"
-      [(ngModel)]="draft"
-      (keydown.enter)="onEnter($event)"
-      maxlength="2000"
-      rows="1"
-      placeholder="Napíš správu…"
-    ></textarea
-    ><button
-      class="send-button"
-      type="submit"
-      [disabled]="!draft.trim() || store.chatBusy()[chat()?.id || '']"
-      aria-label="Odoslať správu"
-      title="Odoslať správu"
-    >
-      <svg viewBox="0 0 24 24"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14" /></svg>
-    </button>
-  </form>
-  <p class="chat-footnote">Enter odošle, Shift + Enter pridá riadok.</p>
-  }
-</section>
-} @if(needsClarification()&&!store.chatOpen()){<button
-  class="chat-hint"
-  type="button"
-  (click)="store.chatOpen.set(true)"
->
-  Ešte jedna otázka</button
->}
-<button
-  #launcher
-  class="chat-launcher"
-  type="button"
-  (click)="toggle()"
-  [attr.aria-expanded]="store.chatOpen()"
-  aria-controls="clearify-chat-window"
-  [attr.aria-label]="store.chatOpen()?'Minimalizovať chat':'Otvoriť chat'"
-  [attr.title]="store.chatOpen()?'Minimalizovať chat':'Otvoriť chat'"
->
-  @if(store.chatOpen()){<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>}@else{<svg
-    viewBox="0 0 24 24"
-  >
-    <path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H6l-3.5 2v-10.5a9 9 0 0 1 18 0Z" />
-    <path d="M7 11h.01M12 11h.01M17 11h.01" /></svg
-  >}
-</button>
+@if(visible()){@if(store.chatOpen()){
+ <section class="chat-window" role="dialog" aria-label="Konverzácia s Clearify" id="clearify-chat-window" (keydown.escape)="close()">
+ <header class="chat-header"><div class="chat-heading"><h2>Clearify</h2><span>Poďme nájsť ďalší krok</span></div>
+ <button class="text-link" (click)="historyOpen.set(!historyOpen())">História</button><button class="icon-button" (click)="close()" aria-label="Zavrieť chat">×</button></header>
+ @if(historyOpen()){
+ <section class="chat-history"><button class="text-link" (click)="startNew()">Nový chat</button>@for(c of store.chats();track c.id){<button class="history-item" (click)="resume(c.id)">{{c.title}}</button>}</section>
+ }@else{
+ <div class="conversation-context"><strong>{{chat()?.title||'S čím potrebuješ pomôcť?'}}</strong></div>
+ <div #messageList class="messages" role="log" aria-label="Správy konverzácie" aria-live="polite" (scroll)="scrolled()">
+ @if(chat();as c){@for(message of c.messages;track message.id){
+ @if(message.text || message.status==='pending' || message.error){<article class="message-row" [class.mine]="message.role==='user'"><div class="bubble">
+ <span class="message-author">{{message.role==='user'?'Ty':'Clearify'}}</span>
+ @if(message.status==='pending'&&!message.text){<p role="status">Pripravujem odpoveď…</p>}@else if(message.text){<p>{{message.text}}</p>}
+ @if(message.failed){<small>Nedokončená odpoveď</small>}
+ @if(message.error){<p role="alert">{{message.error}}</p>@if(message===c.messages.at(-1)){<button class="text-link" (click)="store.chat.retry(c.id)">Skúsiť znova</button>}}
+ </div></article>}}
+ }@else{<p>Opíš svoju situáciu.</p>}</div>
+ @if(chat();as c){@if(store.chatBusy()[c.id]){<button class="text-link chat-stop" (click)="store.stopChat(c.id)">Zastaviť odpoveď</button>}
+ <details class="conversation-context"><summary>Dôležité okolnosti</summary><textarea aria-label="Dôležité okolnosti" [ngModel]="c.importantDetails||''" (ngModelChange)="store.chat.setDetails(c.id,$event)" maxlength="4000" rows="2"></textarea></details>}
+ <form class="composer" (ngSubmit)="send()"><label class="sr-only" for="chat-message">Napíš správu</label>
+ <textarea id="chat-message" name="message" [(ngModel)]="draft" maxlength="4000" rows="1" (keydown.enter)="onEnter($event)" placeholder="Napíš správu…"></textarea>
+ <button class="send-button" [disabled]="!draft.trim()||store.chatBusy()[chat()?.id||'']" aria-label="Odoslať správu">→</button></form>
+ <p class="chat-footnote">Enter odošle, Shift + Enter pridá riadok.</p>}
+ </section>}
+ <button #launcher class="chat-launcher" (click)="toggle()" [attr.aria-expanded]="store.chatOpen()" aria-controls="clearify-chat-window" aria-label="Otvoriť alebo minimalizovať chat">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-10a9 9 0 0 1 18 0Z"/><path d="M7 11h.01M11 11h.01M15 11h.01"/></svg></button>
 }

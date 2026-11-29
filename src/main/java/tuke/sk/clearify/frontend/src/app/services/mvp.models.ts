@@ -5,6 +5,7 @@ export interface Account {
   name: string;
   role: Role;
   institutionIds: string[];
+  assignments?: Assignment[];
 }
 export interface Source {
   id: string;
@@ -14,14 +15,23 @@ export interface Source {
   url?: string;
   text: string;
   addedAt: string;
+  publishedAt?: string;
+  status?: 'attached' | 'ready';
 }
 export interface Fact {
   id: string;
   institutionId: string;
   title: string;
+  field?: 'address' | 'contact' | 'opening' | 'general';
   text: string;
   sourceId: string;
   decision: Decision;
+  revision?: number;
+  publication?: 'draft' | 'published' | 'withdrawn';
+  origin?: 'public' | 'representative' | 'demo';
+  reviewedRevision?: number;
+  reviewerId?: string;
+  sourceIds?: string[];
   reviewedAt?: string;
   reviewer?: string;
 }
@@ -42,12 +52,18 @@ export interface Procedure {
   id: string;
   institutionId: string;
   title: string;
-  scenario: 'secondary' | 'bachelor-continue' | 'bachelor-stop' | 'custom';
   summary: string;
   steps: string[];
   checklist: string[];
+  checklistItems?: ChecklistItem[];
   sourceId: string;
   decision: Decision;
+  revision?: number;
+  publication?: 'draft' | 'published' | 'withdrawn';
+  origin?: 'public' | 'representative' | 'demo';
+  reviewedRevision?: number;
+  reviewerId?: string;
+  sourceIds?: string[];
   reviewedAt?: string;
   reviewer?: string;
   internet?: boolean;
@@ -55,18 +71,21 @@ export interface Procedure {
 }
 export interface Message {
   failed?: boolean;
+  status?: 'pending' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
+  error?: string;
   id: string;
   role: 'user' | 'assistant';
   text: string;
 }
 export interface Conversation {
   ai?: boolean;
+  procedureId?: string;
+  importantDetails?: string;
+  drafts?: string;
   id: string;
   accountId: string;
   title: string;
   messages: Message[];
-  scenario: 'secondary' | 'bachelor' | 'general';
-  continuing: boolean | null;
   placeId?: string;
   updatedAt: string;
 }
@@ -88,10 +107,29 @@ export interface DemoState {
   catalogVersion?: number;
   account: Account;
   institutions: Institution[];
+  organizations?: Organization[];
+  branches?: Branch[];
+  reviewHistory?: ReviewDecision[];
+  reports?: ContentReport[];
   sources: Source[];
   facts: Fact[];
   procedures: Procedure[];
   conversations: Conversation[];
   reviews: Review[];
   representatives: Account[];
+}
+
+
+export interface Organization { id: string; name: string; category: string; }
+export interface Branch { id: string; institutionId: string; name: string; }
+export interface Assignment { institutionId: string; branchIds: string[] | null; }
+export interface ChecklistItem { text: string; sourceIds: string[]; }
+export interface ReviewDecision {
+  id: string; contentType: 'fact' | 'procedure'; contentId: string; revision: number;
+  decision: Decision; reviewerId: string; reviewerName: string; reviewedAt: string;
+  sourceIds: string[]; snapshot: Fact | Procedure;
+}
+export interface ContentReport {
+  id: string; contentType: 'fact' | 'procedure' | 'review'; contentId: string;
+  revision: number; authorId: string; reason: string; createdAt: string; handled?: boolean;
 }

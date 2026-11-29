@@ -1,19 +1,24 @@
-# ==========================================
-# Maven
-# ==========================================
-target/
-pom.xml.tag
-pom.xml.releaseBackup
-pom.xml.versionsBackup
-pom.xml.next
-release.properties
-dependency-reduced-pom.xml
-buildNumber.properties
-.mvn/timing.properties
+# Dependencies and tool caches (at any depth)
+node_modules/
+.npm/
+.angular/
+.cache/
+.vite/
+.next/
+.nuxt/
+.temp/
+.tmp/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
 
-# ==========================================
-# Java
-# ==========================================
+# Build output
+target/
+build/
+dist/
+out/
+out-tsc/
+bin/
 *.class
 *.jar
 *.war
@@ -23,84 +28,31 @@ buildNumber.properties
 hs_err_pid*
 replay_pid*
 
-# ==========================================
-# Build outputs
-# ==========================================
-build/
-out/
-dist/
-bin/
+# Keep the Maven Wrapper required for reproducible builds
+!/.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
 
-# ==========================================
-# JetBrains IDEs (IntelliJ, WebStorm, etc.)
-# ==========================================
-.idea/
-*.iml
-*.iws
-*.ipr
+# Test, coverage and browser artifacts
+coverage/
+.coverage
+.coverage.*
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+playwright/.auth/
+surefire-reports/
+failsafe-reports/
+*.exec
 
-# ==========================================
-# Visual Studio Code
-# ==========================================
-.vscode/
-.history/
-
-# ==========================================
-# Eclipse
-# ==========================================
-.project
-.classpath
-.settings/
-.metadata/
-.factorypath
-
-# ==========================================
-# NetBeans
-# ==========================================
-nbproject/private/
-nbbuild/
-nbdist/
-.nb-gradle/
-
-# ==========================================
-# Operating systems
-# ==========================================
-
-# Windows
-Thumbs.db
-Thumbs.db:encryptable
-Desktop.ini
-$RECYCLE.BIN/
-*.lnk
-
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
-._*
-.Spotlight-V100/
-.Trashes/
-
-# Linux
-*~
-.directory
-.Trash-*
-
-# ==========================================
-# Logs and temporary files
-# ==========================================
-logs/
-*.log
-*.tmp
-*.temp
-*.bak
-*.swp
-*.swo
-*.old
-
-# ==========================================
-# Environment and sensitive data
-# ==========================================
+# Local credentials and environment values
 .env
 .env.*
 !.env.example
@@ -112,41 +64,66 @@ logs/
 *.jks
 secrets/
 credentials.json
+.netrc
+.npmrc.local
 
-# ==========================================
-# Cache
-# ==========================================
-.cache/
-.temp/
-.tmp/
+# Local database files; SQL schemas and migrations remain versioned
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+dump.rdb
+appendonly.aof
 
-# ==========================================
-# Testing and coverage
-# ==========================================
-coverage/
-.coverage
-test-results/
-surefire-reports/
-failsafe-reports/
-*.exec
+# Logs, editor recovery and temporary files
+logs/
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*.old
+*~
 
-# ==========================================
-# Node.js / Frontend
-# ==========================================
-node_modules/
-.npm/
-.eslintcache
-.vite/
-.next/
-.nuxt/
+# IDE and editor state
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.history/
+.project
+.classpath
+.settings/
+.metadata/
+.factorypath
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
 
-# ==========================================
-# Local AI workspaces
-# ==========================================
+# Operating system files
+Thumbs.db
+Thumbs.db:encryptable
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100/
+.Trashes/
+.directory
+.Trash-*
+
+# Disposable local AI workspaces
 codexworkspace/
-/AGENTS.md
 
-# ==========================================
-# Maven Wrapper exceptions
-# ==========================================
-!.mvn/wrapper/maven-wrapper.jar
+# Source code, documentation, AGENTS.md, lockfiles, .gitkeep files,
+# public assets and shared configuration are intentionally NOT ignored.
