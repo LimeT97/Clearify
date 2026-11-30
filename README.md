@@ -1,4 +1,4 @@
-# Clearify
+# KOMPAS
 
 **AI sprievodca životnými situáciami.** Opíš svoj problém a získaj prehľad o tom, čo vybaviť, na ktorú inštitúciu sa obrátiť a čo si pripraviť.
 
