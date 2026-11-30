@@ -39,7 +39,7 @@ classDiagram
     }
 ```
 
-FeedbackTarget identifies either one institution or one procedure. ReportTarget identifies the affected content. Their owning domains supply identity and scope. Ratings and votes are separate. Scope and decisions for content correction come from the existing organizational and review contracts.
+FeedbackTarget identifies either one institution or one procedure. ReportTarget identifies the affected content. Their owning domains supply identity and scope. Ratings and votes are separate. A submitted written review is immutable and retains the exact procedure revision. Display an earlier-revision label when a newer revision becomes current. A USER can replace their current binary rating. Scope and decisions for content correction come from the existing organizational and review contracts.
 
 ## Process sequences
 

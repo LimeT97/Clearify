@@ -1,6 +1,6 @@
 # Project overview
 
-**Last reviewed:** 2026-11-29. **Phase:** MVP domain analysis complete for the approved scope. Implementation is in progress.
+**Last reviewed:** 2026-11-30. **Phase:** MVP domain analysis complete for the approved scope. Implementation is in progress.
 
 [Getting started](./getting-started.md) · [Change history](./changelog.md) · [Project router](../AGENTS.md)
 
@@ -86,13 +86,26 @@ Bachelor's clarification now includes faculty and carries it through to results 
 PDF autofill. TUKE catalog browsing presents multiple title-only procedure placeholders;
 the presentation scenario retains its complete detail and export.
 
+## Backend knowledge and feedback increment — 2026-11-30
+
+Reusable source-backed profile/procedure preparation, exact-revision GrillMe,
+accepted publication, calendar-month freshness policies and persistent feedback now
+have backend APIs. Written reviews are immutable and keep their procedure revision;
+recommendations can be replaced. Votes are idempotent and reports are scoped to
+current institutional authority. [Knowledge and feedback API](./knowledge-feedback-api.md).
+
+The local backend has been refreshed and migrations V4/V5 applied without a database reset. These APIs are still protected by real authentication and are not connected to the
+local frontend. The broad usable-MVP task remains in progress: account API wiring,
+source-backed structured guidance, private saved history and removal of presentation
+shortcuts are not complete. Existing presentation work below remains historical.
+
 ## Open work
 
-- Connect approved knowledge/profile/procedure generation and claim-level review (IR-02).
+- Connect implemented knowledge/profile/procedure generation and claim-level review (IR-02) APIs to the frontend; complete KP-03 guidance selection.
 - Connect sourced Situation Guidance retrieval and private account-owned chat history/deletion.
-- Implement feedback persistence and its review handoffs.
+- Connect implemented feedback persistence and scoped manual report handoffs to the frontend.
 - Validate the configured live model, Firecrawl and manual authenticated capture with real credentials; measure latency.
-- Wire backend APIs into the frontend in a separately authorized change. The approved presentation scenarios currently use local data.
+- Wire backend APIs into the frontend under the approved usable-MVP integration. Replace local role selection and presentation shortcuts with the real domain flows; the current frontend still uses local data.
 - Add later scheduler/settings/reminder features only within the approved scope.
 
 ## Implemented source increment — 2026-11-29

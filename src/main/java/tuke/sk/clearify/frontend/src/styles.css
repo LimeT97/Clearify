@@ -1081,8 +1081,8 @@ a{color:var(--compass-blue);text-underline-offset:3px}
 
 /* Complete brand application: graphics/image.png. */
 :root {
-  --offices: var(--sand); --hospitals: var(--sand); --services: var(--sand);
-  --schools: var(--sand); --companies: var(--sand); --foreigners: var(--sand);
+  --offices: #a4dce6; --hospitals: #74e36d; --services: #ffde65;
+  --schools: #ff8b71; --companies: #df2848; --foreigners: #b657e6;
   --radius: 10px;
 }
 body { font-size: 18px; line-height: 1.6; }
@@ -1132,4 +1132,11 @@ app-ask-page .ask form { gap: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+
+/* Institution category tags retain their original identifying colors. */
+.badge,
+.institution-card .badge {
+  background: var(--institution-color, var(--sand));
+  color: var(--institution-ink, var(--slate));
 }

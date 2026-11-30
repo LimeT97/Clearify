@@ -39,6 +39,16 @@ Guest describes access without signing in, rather than a fourth account role. De
 - **Use email and password with pre-created demo user accounts — Keep sign-in small for the MVP.** Representative provisioning remains part of institution onboarding and branch delegation. Plan Google (Gmail) and Facebook sign-in for a later increment.
 - **Use Recommend / Don’t recommend for ratings — Make the first feedback action quick.** Keep institution and procedure ratings separate. A procedure rating can lead into a short guided written review. Votes on written reviews measure the review separately.
 
+### Feedback changes and procedure revisions — 2026-11-30
+
+- **Allow a USER to replace their recommendation — Keep one current Recommend / Don’t recommend choice per account and target.** Institution and procedure ratings remain separate.
+- **Keep submitted written reviews immutable and bound to the exact procedure revision — Preserve what the user actually experienced.** When a newer revision becomes current, label the review as referring to an earlier revision; do not silently migrate it or copy it to the new revision. Approved in chat on 2026-11-30.
+
+### Usable MVP integration — 2026-11-30
+
+- **Replace presentation shortcuts with general sourced behavior — The user approved delivering a usable MVP without hardcoded happy paths.** The selected school scenarios remain demonstration examples rather than prompt-specific branches in the application.
+- **Connect the existing frontend to the real backend — The approved integration includes accounts, institutional sources, exact content review, structured guidance, private saved history and feedback.** Preserve the approved visual design. This supersedes the earlier backend-only frontend freeze for this integration; completion and remaining boundaries are tracked in the project overview.
+
 ## Post-MVP user engagement
 
 Námety na prezentáciu celého projektu. Termín, presné znenie a realizácia zostávajú otvorené.
@@ -106,4 +116,4 @@ Exact dependencies and versions belong in the build configuration and lockfile. 
 - **Keep web retrieval separate from model generation — Firecrawl supplies captured evidence rather than model-memory claims.** Login credentials stay in the representative-controlled authentication boundary and never become model input, source data, or diagnostic payloads. Source availability and internal/public disclosure still follow Sources.
 - **Create or reuse the main representative — ADMIN can register a new REPRESENTATIVE or assign an existing eligible REPRESENTATIVE during institution onboarding.** Preserve the existing Account identity and credentials when reusing it; do not elevate an unrelated USER or ADMIN account. Branch delegation also reuses eligible representatives under IB-R20. Provisioning retries retain the same Account reference.
 - **Set initial credentials through the authorized creator — Keep local MVP provisioning usable without an activation-email subsystem.** ADMIN supplies a new main representative's initial password; the institution's main representative supplies a new branch representative's initial password. Existing accounts retain their credentials. Password values are excluded from operation fingerprints and outward responses; only credential verifiers are persisted.
-- **Preserve the completed frontend — This backend implementation does not change frontend files.** Verify new backend behavior through public APIs and integration scenarios. The existing local frontend flows do not by themselves establish backend authentication or persistence.
+- **Preserve the completed frontend — This backend implementation does not change frontend files.** Verify new backend behavior through public APIs and integration scenarios. The existing local frontend flows do not by themselves establish backend authentication or persistence. **This backend-only freeze is superseded for the approved [usable MVP integration](#usable-mvp-integration--2026-11-30).**

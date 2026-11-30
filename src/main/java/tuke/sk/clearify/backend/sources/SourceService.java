@@ -110,6 +110,15 @@ public class SourceService {
         if("INTERNAL".equals(source.visibility()))return Map.of("name",source.name(),"label","internal file");
         var view=new LinkedHashMap<String,Object>();view.put("name",source.name());view.put("url",material.url());view.put("publishedOn",material.publishedOn());return view;
     });}
+    /** Protected reviewer projection; ADMIN never receives precise INTERNAL evidence. */
+    public Map<String,Object> reviewCitation(SessionIdentity identity,UUID id,UUID revision,String locator){return tx.execute(status->{
+        var source=authorize(identity,id,false,false);var material=store.revision(id,revision,false);ordinary(material);
+        var actor=identities.requireCurrent(identity);var view=new LinkedHashMap<String,Object>();view.put("attribution",attribution(id,revision));view.put("availability",source.availability());
+        boolean precise=!"INTERNAL".equals(source.visibility()) || actor.role()==Account.Role.REPRESENTATIVE;
+        view.put("originalAvailable",precise);
+        if(precise){view.put("sourceId",id);view.put("revisionId",revision);view.put("quote",locator);}
+        return view;
+    });}
     /** Anonymous delivery is a separate explicit PUBLIC-only boundary. */
     public Original publicOriginal(UUID id,UUID revision){return tx.execute(status->{
         var source=store.source(id,true);
@@ -172,6 +181,31 @@ public class SourceService {
         store.accept(revision.id(),decisionId);
         source=store.mutate(source,source.visibility(),"ACTIVE");store.change(source,revision.id(),"MATERIAL_CHANGED");
         return new Upload(source.id(),revision.id(),source.version(),"ACCEPTED");
+    });}
+    public record Material(UUID sourceId,UUID revisionId,long sourceVersion,String name,String text,String visibility,String kind,String mediaType,String admittedUnderstanding) {
+        @Override public String toString(){return "Material[protected source content]";}
+    }
+    public List<Material> ordinaryMaterials(SessionIdentity identity,UUID institution,UUID branch){return tx.execute(status->{
+        var actor=identities.requireCurrent(identity);institutions.requireContentManager(actor,institution,branch);
+        var result=new ArrayList<Material>();
+        for(var candidate:store.institutional(institution,branch)){
+            var source=store.source(candidate.id(),true);
+            if(!"ACTIVE".equals(source.availability()) || "UNCLASSIFIED".equals(source.visibility()))continue;
+            for(var revision:store.revisions(source.id())){
+                if(!List.of("ACCEPTED","NOT_APPLICABLE").contains(revision.admission()))continue;
+                var text=store.extracted(revision.id());if(text.isEmpty())continue;
+                result.add(new Material(source.id(),revision.id(),source.version(),source.name(),text.get(),source.visibility(),source.kind(),revision.mediaType(),"ACCEPTED".equals(revision.admission())?interpretations.interpretation(revision.interpretation()).text():null));break;
+            }
+        }
+        return List.copyOf(result);
+    });}
+    public void recheckMaterial(SessionIdentity identity,UUID institution,UUID branch,Material expected){tx.executeWithoutResult(status->{
+        var actor=identities.requireCurrent(identity);institutions.requireContentManager(actor,institution,branch);
+        var source=store.source(expected.sourceId(),true);var revision=store.revision(source.id(),expected.revisionId(),false);
+        if(!institution.equals(source.institution()) || source.branch()!=null && !source.branch().equals(branch)
+                || !"ACTIVE".equals(source.availability()) || source.version()!=expected.sourceVersion())throw failure(HttpStatus.CONFLICT,"SOURCE_CHANGED_DURING_PREPARATION");
+        ordinary(revision);
+        if(!Objects.equals(store.extracted(revision.id()).orElse(null),expected.text()))throw failure(HttpStatus.CONFLICT,"SOURCE_PROCESSING_CHANGED");
     });}
     public void ordinary(Revision revision){if(!List.of("ACCEPTED","NOT_APPLICABLE").contains(revision.admission()))throw failure(HttpStatus.FORBIDDEN,"UPLOAD_REVIEW_PENDING");}
     private static String requiredName(String value){if(value==null || value.isBlank() || value.length()>250)throw failure(HttpStatus.BAD_REQUEST,"INVALID_SOURCE_NAME");return value.strip();}

@@ -47,7 +47,7 @@ Account, institution, procedure, recommendation, and written procedure review.
 
 ### Open policies and contracts
 
-Exact question wording, rating and review edit rules, and mapping older feedback to changed procedures remain open. Email outreach and reminders are recorded separately as [post-MVP engagement ideas](../../decisions.md#post-mvp-user-engagement).
+A USER may replace their current binary rating. Submitted written reviews are immutable and identify the exact procedure revision. When a newer revision becomes current, display an earlier-revision label without moving the review. These rules were approved on 2026-11-30; exact question wording remains open. Email outreach and reminders are recorded separately as [post-MVP engagement ideas](../../decisions.md#post-mvp-user-engagement).
 
 ### Scenario walkthroughs
 

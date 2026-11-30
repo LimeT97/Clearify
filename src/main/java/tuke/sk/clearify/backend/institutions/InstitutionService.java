@@ -168,6 +168,9 @@ public class InstitutionService {
         } catch(RuntimeException error){recover(operation);throw error;}
     }
 
+    /** Coherent public content projection; grants no management or source-original access. */
+    public void lockContentRead(UUID parent,UUID branch){managed(parent,true);if(branch!=null)lockBranch(parent,branch);}
+
     /** Consuming content domains call this in their write transaction before touching content rows. */
     public void requireContentManager(Account actor,UUID parent,UUID branch) {
         var institution=managed(parent,true);

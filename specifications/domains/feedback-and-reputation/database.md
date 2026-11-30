@@ -62,10 +62,11 @@ Resolve the target by its kind and identifier. Institution and procedure feedbac
 | id | Stable written review id. |
 | author_account_ref | Required reference to the submitting Account. |
 | procedure_ref | Required reference to the reusable procedure being reviewed. |
+| procedure_revision_ref | Required exact revision of that procedure at submission; immutable together with the submitted body. |
 | body | Explicitly submitted written experience from the guided questions. |
 | submitted_at | Actual publication submission time. |
 
-A written review can follow a procedure rating. It has its own submission and does not require or imply any vote. Edited or new procedure versions keep their identity boundaries. Display rules for earlier feedback after substantive changes remain open.
+A written review can follow a procedure rating. It has its own submission and does not require or imply any vote. Edited or new procedure versions keep their identity boundaries. Submitted reviews remain immutable. When a different revision becomes current, mark the review as referring to an earlier revision without changing its target.
 
 ### review_vote
 
@@ -106,4 +107,4 @@ Manual handling uses the report and the current authority for its target under [
 
 ## Open policies and limitations
 
-Rating and written review edit rules, feedback display across changed procedure versions, and report retention remain open. Email outreach, reminders, and an automated review queue are outside this MVP design.
+One current rating per account and target can be replaced. Written reviews cannot be edited after submission and retain their exact procedure revision with an earlier-revision label when applicable. Report retention remains open. Email outreach, reminders, and an automated review queue are outside this MVP design.

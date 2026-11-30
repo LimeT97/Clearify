@@ -1,8 +1,11 @@
 # Backend API — first persistence increment
 
 This contract covers implemented IA-01/IA-02 and IB-01 through IB-05 behavior.
-The unchanged frontend is not wired to these endpoints yet. Source ingestion, GrillMe,
-knowledge supply, saved guidance and feedback API flows remain implementation work.
+The frontend is not wired to these endpoints yet. Source ingestion and exact upload
+review are documented in [Sources API](./sources-api.md). Reusable content generation,
+GrillMe decisions, publication and feedback are documented in
+[Knowledge and feedback API](./knowledge-feedback-api.md). Full guidance retrieval
+and account-owned saved chats remain unfinished.
 
 ## Sessions and request safety
 
